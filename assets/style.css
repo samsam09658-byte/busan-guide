@@ -512,3 +512,7 @@ strong,b{font-weight:800}
   .plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .qna-list{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* jump targets should not hide under the sticky header */
+#qna{scroll-margin-top:112px}
+@media (min-width:860px){#qna{scroll-margin-top:84px}}
