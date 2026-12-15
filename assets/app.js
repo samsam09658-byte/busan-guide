@@ -1,7 +1,17 @@
 /* BUSAN REAL GUIDE · 釜山リアルガイド
    Live weather (Open-Meteo, Busan) + JPY/KRW rate (open.er-api.com),
-   card filtering, in-page search, clothing hint.
-   No cookies, no storage, no third-party scripts, no trackers. */
+   card filtering, in-page search, clothing hint, and the Q&A board
+   (local preview by default, Supabase + Google login once configured).
+   No cookies, no trackers. The only storage is localStorage for Q&A preview drafts. */
+
+/* ── Q&A ボード設定 ───────────────────────────────────────────────────────────
+   url と anonKey が空のあいだはローカルプレビュー（このブラウザの localStorage）
+   で動きます。2つを埋めると、それだけで Supabase Auth（Google）＋questions
+   テーブルの読み書きに切り替わります。
+     url      Supabase → Project Settings → API → Project URL
+     anonKey  Supabase → Project Settings → API → anon public key
+   テーブルとポリシーの SQL は work/supabase_setup.sql にあります。 */
+window.SUPABASE_CONFIG = { url: "", anonKey: "" };
 
 (() => {
   'use strict';
@@ -193,7 +203,7 @@
   const cards = [...document.querySelectorAll('[data-cat]')].filter(
     (el) => el.dataset.cat !== 'all'
   );
-  const tabButtons = [...document.querySelectorAll('.tab')];
+  const tabButtons = [...document.querySelectorAll('.tab[data-filter]')];
 
   let currentFilter = 'all';
 
@@ -250,7 +260,7 @@
 
   /* ---------- bottom nav highlight ---------- */
   const navLinks = [...document.querySelectorAll('.bottom-nav a')];
-  const watch = ['top', 'live', 'areas', 'deals', 'contact']
+  const watch = ['top', 'live', 'areas', 'deals', 'qna', 'contact']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
@@ -289,7 +299,293 @@
     setTimeout(() => revealable.forEach((el) => el.classList.add('in')), 2500);
   }
 
+  /* ---------- Q&A board ---------- */
+  const QNA_SITE = 'busan';
+  const QNA_KEY = 'busan_qna_preview_v1';
+  const CAT_LABEL = { food: 'グルメ・カフェ', stay: 'ホテル・パス', move: '交通・買い物' };
+  const SB = window.SUPABASE_CONFIG || {};
+  const SB_URL = typeof SB.url === 'string' ? SB.url.trim() : '';
+  const SB_KEY = typeof SB.anonKey === 'string' ? SB.anonKey.trim() : '';
+  const SB_READY = /^https?:\/\//.test(SB_URL) && SB_KEY.length > 20;
+
+  const qnaList = $('qna-list');
+  const qnaStatus = $('qna-status');
+  const qnaUserEl = $('qna-user');
+  const qnaMsg = $('qna-msg');
+  const qnaForm = $('qna-form');
+  const googleBtn = $('google-login');
+  const lineBtn = $('line-login');
+  const logoutBtn = $('qna-logout');
+
+  let qnaCat = 'all';
+  let qnaItems = [];
+  let qnaClient = null;
+  let qnaUser = null;
+
+  const esc = (s) =>
+    String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const readLocal = () => {
+    try {
+      const v = JSON.parse(localStorage.getItem(QNA_KEY) || '[]');
+      return Array.isArray(v) ? v : [];
+    } catch (e) {
+      return [];
+    }
+  };
+  const writeLocal = (items) => {
+    try { localStorage.setItem(QNA_KEY, JSON.stringify(items.slice(0, 40))); } catch (e) {}
+  };
+
+  function qnaSay(text) {
+    if (qnaMsg) qnaMsg.textContent = text;
+  }
+  function qnaStatusSet(live, text) {
+    if (!qnaStatus) return;
+    qnaStatus.classList.toggle('is-live', !!live);
+    qnaStatus.innerHTML =
+      `<span aria-hidden="true">${live ? '☁️' : '🔧'}</span><span>${esc(text)}</span>`;
+  }
+
+  function qnaDate(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' });
+  }
+
+  function qnaItemHTML(it) {
+    const cat = CAT_LABEL[it.category] || '質問';
+    const who = esc(it.author_name || '旅行者') + (it.created_at ? ' ・ ' + qnaDate(it.created_at) : '');
+    const tag = it.mine
+      ? '<span class="badge sun">この端末の下書き</span>'
+      : `<span class="badge">${esc(cat)}</span>`;
+    return (
+      `<div class="card-top">${tag}<span class="dim">${who}</span></div>` +
+      `<h3>${esc(it.title)}</h3>` +
+      `<p class="q-body">${esc(it.body)}</p>` +
+      (it.answer ? `<p class="qna-answer"><b class="qna-who">釜山リアルガイドの回答</b>${esc(it.answer)}</p>` : '')
+    );
+  }
+
+  function renderQna() {
+    if (!qnaList) return;
+    [...qnaList.querySelectorAll('.qna-item.is-mine')].forEach((el) => el.remove());
+    const anchor = qnaList.querySelector('.qna-item');
+    qnaItems.slice().reverse().forEach((it) => {
+      const li = document.createElement('li');
+      li.className = 'qna-item is-mine';
+      li.dataset.qcat = it.category || 'food';
+      li.innerHTML = qnaItemHTML(it);
+      qnaList.insertBefore(li, anchor || qnaList.firstChild);
+    });
+    applyQnaFilter();
+  }
+
+  function applyQnaFilter() {
+    if (!qnaList) return;
+    let shown = 0;
+    [...qnaList.querySelectorAll('.qna-item')].forEach((el) => {
+      const ok = qnaCat === 'all' || el.dataset.qcat === qnaCat;
+      el.hidden = !ok;
+      if (ok) shown += 1;
+    });
+    const empty = $('qna-empty');
+    if (empty) empty.hidden = shown > 0;
+  }
+
+  [...document.querySelectorAll('.chip[data-qcat]')].forEach((chip) => {
+    chip.addEventListener('click', () => {
+      qnaCat = chip.dataset.qcat;
+      [...document.querySelectorAll('.chip[data-qcat]')].forEach((c) => {
+        const on = c === chip;
+        c.classList.toggle('is-active', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      applyQnaFilter();
+    });
+  });
+
+  function paintQnaUser() {
+    if (!qnaUser) {
+      if (googleBtn) googleBtn.hidden = false;
+      if (lineBtn) lineBtn.hidden = false;
+      if (logoutBtn) logoutBtn.hidden = true;
+      if (qnaUserEl) {
+        qnaUserEl.textContent = qnaClient
+          ? 'ログインすると、ニックネームで質問が掲載されます。'
+          : 'ログインはサーバー接続後に使えます。今の質問はこの端末にだけ保存されます。';
+      }
+      return;
+    }
+    const meta = qnaUser.user_metadata || {};
+    const nick = meta.nickname || meta.full_name || meta.name || meta.preferred_username || 'ゲスト';
+    if (googleBtn) googleBtn.hidden = true;
+    if (lineBtn) lineBtn.hidden = true;
+    if (logoutBtn) logoutBtn.hidden = false;
+    if (qnaUserEl) qnaUserEl.textContent = `${nick} さんでログイン中`;
+  }
+
+  async function saveProfile(consent) {
+    /* ログインした会員のニックネーム・メール・同意をサイト別に1行で保存します。 */
+    if (!qnaClient || !qnaUser) return;
+    try {
+      const meta = qnaUser.user_metadata || {};
+      await qnaClient.from('profiles').upsert({
+        id: qnaUser.id,
+        site: QNA_SITE,
+        provider: (qnaUser.app_metadata || {}).provider || null,
+        email: qnaUser.email || null,
+        nickname: meta.nickname || meta.name || meta.full_name || null,
+        marketing_agree: !!consent
+      }, { onConflict: 'id,site' });
+    } catch (e) {
+      /* 会員情報の保存に失敗しても投稿は続行します。 */
+    }
+  }
+
+  async function loadQuestions() {
+    if (!qnaClient) return;
+    try {
+      const { data, error } = await qnaClient
+        .from('questions')
+        .select('id,title,body,category,author_name,answer,created_at')
+        .eq('site', QNA_SITE)
+        .order('created_at', { ascending: false })
+        .limit(30);
+      if (error) throw error;
+      qnaItems = (data || []).map((it) => ({ ...it, mine: false }));
+      renderQna();
+    } catch (e) {
+      /* 画面には下書きを出したままにする */
+    }
+  }
+
+  async function initQna() {
+    if (!qnaList) return;
+    if (!SB_READY) {
+      qnaItems = readLocal().map((it) => ({ ...it, mine: true }));
+      renderQna();
+      qnaStatusSet(false, 'ログイン・データベースの準備中です。投稿した質問はこの端末に一時保存されます。');
+      return;
+    }
+    try {
+      const mod = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+      qnaClient = mod.createClient(SB_URL, SB_KEY);
+      const { data } = await qnaClient.auth.getSession();
+      qnaUser = (data && data.session && data.session.user) || null;
+      paintQnaUser();
+      if (qnaUser) saveProfile(false);
+      qnaClient.auth.onAuthStateChange((_evt, session) => {
+        qnaUser = (session && session.user) || null;
+        paintQnaUser();
+        loadQuestions();
+      });
+      await loadQuestions();
+      qnaStatusSet(true, '質問はサーバーに保存され、訪問した方も読めます。回答は順番にお返事します。');
+    } catch (e) {
+      qnaClient = null;
+      qnaUser = null;
+      qnaItems = readLocal().map((it) => ({ ...it, mine: true }));
+      renderQna();
+      paintQnaUser();
+      qnaStatusSet(false, 'ログインサーバーに接続できませんでした。投稿した質問はこの端末に一時保存されます。');
+    }
+  }
+
+  if (googleBtn) {
+    googleBtn.addEventListener('click', async () => {
+      if (!qnaClient) {
+        qnaSay('Googleログインはサーバー接続後に使えます。今の質問はこの端末にだけ保存されます。');
+        return;
+      }
+      try {
+        await qnaClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: location.origin + location.pathname }
+        });
+      } catch (e) {
+        qnaSay('ログイン画面を開けませんでした。少し待ってからもう一度お試しください。');
+      }
+    });
+  }
+
+  if (lineBtn) {
+    lineBtn.addEventListener('click', () => {
+      qnaSay(qnaClient
+        ? 'LINEログインは準備中です。Googleでのログインをご利用ください。'
+        : 'LINEログインは準備中です。サーバー接続後、Googleログインをご利用ください。');
+    });
+  }
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', async () => {
+      if (qnaClient) { try { await qnaClient.auth.signOut(); } catch (e) {} }
+      qnaUser = null;
+      paintQnaUser();
+      qnaSay('ログアウトしました。');
+    });
+  }
+
+  if (qnaForm) {
+    qnaForm.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const title = ($('qna-title')?.value || '').trim();
+      const body = ($('qna-body')?.value || '').trim();
+      const category = $('qna-cat')?.value || 'food';
+      const consent = $('qna-consent')?.checked;
+
+      if (title.length < 2) return qnaSay('タイトルは2文字以上で入力してください。');
+      if (body.length < 5) return qnaSay('質問の内容は5文字以上で入力してください。');
+      if (!consent) return qnaSay('プライバシーポリシーへの同意が必要です。');
+
+      if (!qnaClient) {
+        const items = readLocal();
+        items.unshift({
+          id: 'local-' + Date.now(),
+          title, body, category,
+          author_name: '下書き（この端末）',
+          created_at: new Date().toISOString(),
+          mine: true
+        });
+        writeLocal(items);
+        qnaItems = items.map((it) => ({ ...it, mine: true }));
+        renderQna();
+        qnaForm.reset();
+        qnaSay('この端末に一時保存しました。データベースとログインを接続すると、そのままボードに掲載できます。');
+        return;
+      }
+
+      if (!qnaUser) return qnaSay('ログインしてから投稿できます。');
+
+      const meta = qnaUser.user_metadata || {};
+      const nick = meta.nickname || meta.full_name || meta.name || '旅行者';
+      const btn = $('qna-submit');
+      if (btn) btn.disabled = true;
+      try {
+        const { error } = await qnaClient.from('questions').insert({
+          site: QNA_SITE,
+          user_id: qnaUser.id,
+          author_name: nick,
+          category,
+          title,
+          body
+        });
+        if (error) throw error;
+        await saveProfile(consent);
+        qnaForm.reset();
+        qnaSay('質問を投稿しました。回答がついたらお知らせします。');
+        await loadQuestions();
+      } catch (e) {
+        qnaSay('投稿できませんでした。少し待ってからもう一度お試しください。(' + (e.message || 'error') + ')');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+  }
+
   /* ---------- boot ---------- */
   loadWeather();
   loadFx();
+  initQna();
 })();
