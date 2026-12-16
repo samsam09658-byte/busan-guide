@@ -69,6 +69,8 @@ window.COMMUNITY_CONFIG = window.COMMUNITY_CONFIG || (() => {
       txSafety1: '区間は下の4つ（空港 ⇄ 明るい主要駅）から選ぶだけで、自由な目的地は入力できません。',
       txSafety2: '電話番号・KakaoTalk・LINE ID などの個人連絡先は書き込まないでください。やり取りはこのページのコメントで。',
       txSafety3: '待ち合わせは駅の改札や観光案内所など、人通りの多い明るい場所にしましょう。',
+      txSafety4: '必ず正式な営業タクシー（許可を受けたタクシー）をご利用ください。一般の自家用車や白タク（無許可の有償輸送）に料金を払って同乗することは、法律で禁止されています。',
+      txSafety5: '当サイトは配車・手配・決済には一切関与しません。料金は乗車時にメーター料金を同乗者どうしで1/Nに分ける場合のみを想定しています。',
       txRoute: '区間', txDir: '方向', txVehicle: '車両', txDate: '乗車日', txTime: '出発時刻',
       txSeats: '募集人数（自分を含む）', txNote: 'メモ（荷物の数・待ち合わせ場所など）',
       txNotePh: '例）スーツケース2個／4番出口付近で待ち合わせ',
@@ -125,6 +127,8 @@ window.COMMUNITY_CONFIG = window.COMMUNITY_CONFIG || (() => {
       txSafety1: '路線只能從下方 4 個（機場 ⇄ 明亮的主要車站）中選擇，無法自由輸入目的地。',
       txSafety2: '請勿填寫電話號碼、KakaoTalk、LINE ID 等個人聯絡方式，請在本頁留言區協調。',
       txSafety3: '集合地點請選車站剪票口或觀光案內所等明亮、人多的場所。',
+      txSafety4: '請務必搭乘正式營業計程車（合法領有執照的計程車）。付費搭乘一般自用車或白牌車（未經許可的收費載客）在當地屬違法行為。',
+      txSafety5: '本網站完全不介入叫車、派遣與付款。費用僅限同乘者於現場依計程車跳表金額 1/N 分攤。',
       txRoute: '路線', txDir: '方向', txVehicle: '車型', txDate: '乘車日期', txTime: '出發時間',
       txSeats: '招募人數（含自己）', txNote: '備註（行李件數・集合地點等）',
       txNotePh: '例）2 個大行李箱／在 4 號出口附近集合',
@@ -181,6 +185,8 @@ window.COMMUNITY_CONFIG = window.COMMUNITY_CONFIG || (() => {
       txSafety1: '구간은 아래 4곳(공항 ⇄ 밝은 주요 역) 중에서만 고를 수 있고, 자유 목적지는 입력할 수 없어요.',
       txSafety2: '전화번호·카카오톡·라인 ID 같은 개인 연락처는 적지 마세요. 조율은 이 페이지 댓글로 해 주세요.',
       txSafety3: '만남 장소는 역 개찰구나 관광안내소처럼 밝고 사람 많은 곳으로 정하세요.',
+      txSafety4: '정식 영업용 택시(허가받은 택시)만 이용해 주세요. 일반 자가용이나 백택시(무허가 유상 운송)에 돈을 내고 함께 타는 것은 법으로 금지되어 있습니다.',
+      txSafety5: '이 사이트는 배차·호출·결제에 전혀 관여하지 않습니다. 요금은 탑승자끼리 현장에서 미터기 요금을 1/N로 나눠 내는 경우만 해당합니다.',
       txRoute: '구간', txDir: '방향', txVehicle: '차량', txDate: '탑승 날짜', txTime: '출발 시각',
       txSeats: '모집 인원 (본인 포함)', txNote: '메모 (캐리어 수·만남 장소 등)',
       txNotePh: '예) 캐리어 2개 / 4번 출구 근처에서 만나요',
@@ -644,7 +650,7 @@ window.COMMUNITY_CONFIG = window.COMMUNITY_CONFIG || (() => {
       `</div>` +
       `<div class="tx-safety" role="note">` +
         `<strong>🛡️ ${T.txSafetyTitle}</strong>` +
-        `<ul><li>${T.txSafety1}</li><li>${T.txSafety2}</li><li>${T.txSafety3}</li></ul>` +
+        `<ul><li>${T.txSafety1}</li><li>${T.txSafety2}</li><li>${T.txSafety3}</li><li>${T.txSafety4}</li><li>${T.txSafety5}</li></ul>` +
       `</div>` +
       `<div class="qna-status bd-status" id="tx-status" role="status" aria-live="polite"><span aria-hidden="true">⏳</span><span>${T.loading}</span></div>` +
       `<form class="card qna-compose tx-form" id="tx-form" novalidate>` +
