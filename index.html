@@ -40,7 +40,7 @@
 <meta name="twitter:title" content="釜山リアルガイド｜地元目線の釜山旅行ガイド">
 <meta name="twitter:description" content="4エリアの歩き方＋天気・円↔ウォン両替計算・指差し韓国語カード・パス・空港アクセス。">
 <meta name="twitter:image" content="https://samsam09658-byte.github.io/busan-guide/assets/og.png">
-<link rel="stylesheet" href="assets/style.css?v=20261216f">
+<link rel="stylesheet" href="assets/style.css?v=20261216h">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -150,8 +150,8 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>
         <input id="search" type="search" placeholder="エリア・パス・ホテルを検索" aria-label="ページ内を検索" autocomplete="off">
       </label>
-      <a class="note-link" href="#deals">
-        <span aria-hidden="true">🏨</span> ホテル比較
+      <a class="note-link" href="#deals" aria-label="ホテル比較（予約・割引）を見る">
+        <span aria-hidden="true">🏨</span> <span class="note-link-label">ホテル比較</span>
       </a>
     </div>
   </div>
@@ -418,7 +418,8 @@
 
       <div class="card-grid">
         <article class="card area" data-cat="area">
-          <div class="area-visual av-1">
+          <div class="area-visual av-1 has-photo">
+            <img src="assets/photos/area-haeundae.jpg?v=20261216g" width="1100" height="619" alt="上空から見た海雲台ビーチとマリンシティの高層ビル群" loading="lazy" decoding="async">
             <span class="glyph" aria-hidden="true">🌊</span>
             <span class="no"><b>01</b><span>Haeundae / Gwangalli</span></span>
           </div>
@@ -440,7 +441,8 @@
         </article>
 
         <article class="card area" data-cat="area">
-          <div class="area-visual av-2">
+          <div class="area-visual av-2 has-photo">
+            <img src="assets/photos/area-seomyeon.jpg?v=20261216g" width="1100" height="619" alt="夜の西面の繁華街とネオン看板" loading="lazy" decoding="async">
             <span class="glyph" aria-hidden="true">🛍️</span>
             <span class="no"><b>02</b><span>Seomyeon / Jeonpo</span></span>
           </div>
@@ -462,7 +464,8 @@
         </article>
 
         <article class="card area" data-cat="area">
-          <div class="area-visual av-3">
+          <div class="area-visual av-3 has-photo">
+            <img src="assets/photos/area-nampo.jpg?v=20261216g" width="1100" height="619" alt="甘川文化村の色とりどりの家並み" loading="lazy" decoding="async">
             <span class="glyph" aria-hidden="true">🐟</span>
             <span class="no"><b>03</b><span>Nampo / Jagalchi / Gamcheon</span></span>
           </div>
@@ -484,7 +487,8 @@
         </article>
 
         <article class="card area" data-cat="area">
-          <div class="area-visual av-4">
+          <div class="area-visual av-4 has-photo">
+            <img src="assets/photos/area-gijang.jpg?v=20261216g" width="1100" height="619" alt="崖の上に建つ海東龍宮寺と海" loading="lazy" decoding="async">
             <span class="glyph" aria-hidden="true">⛩️</span>
             <span class="no"><b>04</b><span>Gijang / Yeongdo</span></span>
           </div>
@@ -541,7 +545,17 @@
 
       <article class="card spot" data-cat="area" id="sedona">
         <div class="spot-media">
-          <img src="assets/sedona_jambon.jpg?v=20261215c" width="800" height="999" alt="カフェ・セドナ徳川店の手作りジャンボン・チャバタ" loading="lazy" decoding="async">
+          <div class="spot-gallery">
+            <figure class="is-hero">
+              <img src="assets/photos/sedona-jambon.jpg?v=20261216g" width="1000" height="625" alt="カフェ・セドナ徳川店の手作りジャンボン・チャバタ（スライスした生ハムをたっぷり重ねたチャバタ）" loading="lazy" decoding="async">
+            </figure>
+            <figure class="is-tile">
+              <img src="assets/photos/sedona-latte.jpg?v=20261216g" width="600" height="600" alt="自家製バニラビンラテとクラフトクロッフル" loading="lazy" decoding="async">
+            </figure>
+            <figure class="is-tile">
+              <img src="assets/photos/sedona-closeup.jpg?v=20261216g" width="600" height="600" alt="ジャンボン・チャバタの生ハムのクローズアップ" loading="lazy" decoding="async">
+            </figure>
+          </div>
         </div>
         <div class="card-body spot-body">
           <div class="card-top">
@@ -549,7 +563,8 @@
             <span class="dim">釜山 北区・徳川（トクチョン）</span>
           </div>
           <h3>カフェ・セドナ 徳川店<span class="spot-latin">Cafe Sedona ／ カフェ・セドナ徳川店（카페 세도나 덕천점）</span></h3>
-          <p class="spot-lead">金海（キムヘ）空港と市街地のあいだ、北区・徳川にある小さなカフェ。看板は、注文を受けてからスライスした生ハムをたっぷり重ねる「手作りジャンボン・チャバタ」です。店内で食べる席はなく、<b>テイクアウトとデリバリーだけ</b>のお店。ホテルやゲストハウスに持ち帰って、部屋でゆっくり——が現地の人の食べ方です。</p>
+          <p class="spot-lead">金海（キムヘ）空港と市街地のあいだ、北区・徳川にある小さなカフェ。看板は、注文を受けてからスライスした生ハムをたっぷり重ねる<b>「手作りジャンボン・チャバタ」</b>です。</p>
+          <p class="spot-lead">店内で食べる席はなく、<b>テイクアウトとデリバリーだけ</b>のお店。ホテルやゲストハウスに持ち帰って、部屋でゆっくり——が現地の人の食べ方です。</p>
           <dl class="spot-facts">
             <div><dt>場所</dt><dd>釜山 北区 徳川洞（地下鉄2・3号線「徳川」駅すぐ／金海空港から軽電鉄で乗り換え）</dd></div>
             <div><dt>営業時間</dt><dd>平日 11:00〜21:00 ／ 土日祝 10:00〜21:00</dd></div>
@@ -567,6 +582,7 @@
             <a class="btn small ghost" href="https://s.baemin.com/w3000giWTf0NA" target="_blank" rel="noopener">デリバリーで注文（配達の民族）</a>
           </div>
           <p class="fine">配達の民族（ペダルミンジョク）とクーパンイーツ（Coupang Eats）から注文できます。メニューと営業時間は変わることがあるので、注文前にアプリで確認してください。</p>
+          <p class="fine">写真：カフェ・セドナ徳川店（店舗提供）。</p>
         </div>
       </article>
     </div>
@@ -1103,36 +1119,56 @@
       <!-- 宿泊リンク（エリア別）: 提携先が増えたら、各ボタンの href を差し替えできます -->
       <div class="stay-grid">
         <article class="card stay" data-cat="deals">
+          <div class="stay-photo">
+            <img src="assets/photos/stay-haeundae.jpg?v=20261216g" width="900" height="563" alt="海雲台マリンシティの夜景" loading="lazy" decoding="async">
+          </div>
+          <div class="stay-body">
           <div class="stay-top"><span class="stay-no">01</span><span class="badge">海・リゾート</span></div>
           <h3>海雲台（ヘウンデ）</h3>
           <p>ビーチとブルーラインパークが徒歩圏。ホテル数が多く、子連れ・リゾート向き。夜は少し静かになります。</p>
           <p class="stay-pick">向いている人：海を毎日見たい／部屋でゆっくりしたい</p>
           <a class="btn small ghost full" href="https://affiliate.klook.com/redirect?aid=144596&amp;k_site=https%3A%2F%2Fwww.klook.com%2Fja%2Fhotels%2F" target="_blank" rel="noopener sponsored nofollow">海雲台の宿を見る</a>
           <a class="btn small ghost full" href="https://3ha.in/r/1093653" target="_blank" rel="noopener noreferrer sponsored">アゴダで海雲台の宿の特価を見る</a>
+          </div>
         </article>
         <article class="card stay" data-cat="deals">
+          <div class="stay-photo">
+            <img src="assets/photos/stay-gwangalli.jpg?v=20261216g" width="900" height="563" alt="広安里のオーシャンビューの宿（室内から広安大橋が見える）" loading="lazy" decoding="async">
+          </div>
+          <div class="stay-body">
           <div class="stay-top"><span class="stay-no">02</span><span class="badge sun">夜景・海</span></div>
           <h3>広安里（クァンアンリ）</h3>
           <p>広安大橋の夜景とビーチ沿いのカフェ。海雲台よりコンパクトで、夜ごはんの選択肢が多いエリアです。</p>
           <p class="stay-pick">向いている人：夜の景色重視／友達・カップル旅</p>
           <a class="btn small ghost full" href="https://affiliate.klook.com/redirect?aid=144596&amp;k_site=https%3A%2F%2Fwww.klook.com%2Fja%2Fhotels%2F" target="_blank" rel="noopener sponsored nofollow">広安里の宿を見る</a>
           <a class="btn small ghost full" href="https://3ha.in/r/1093653" target="_blank" rel="noopener noreferrer sponsored">アゴダで広安里の宿の特価を見る</a>
+          </div>
         </article>
         <article class="card stay" data-cat="deals">
+          <div class="stay-photo">
+            <img src="assets/photos/stay-seomyeon.jpg?v=20261216g" width="900" height="563" alt="夜の西面ロータリー交差点" loading="lazy" decoding="async">
+          </div>
+          <div class="stay-body">
           <div class="stay-top"><span class="stay-no">03</span><span class="badge">買い物・交通</span></div>
           <h3>西面・田浦（ソミョン・チョンポ）</h3>
           <p>地下鉄1・2号線が交わるので、どこへ行くにも動きやすい。地下街・百貨店・カフェ通りが徒歩圏です。</p>
           <p class="stay-pick">向いている人：初釜山／雨の日も歩きたい／買い物中心</p>
           <a class="btn small ghost full" href="https://affiliate.klook.com/redirect?aid=144596&amp;k_site=https%3A%2F%2Fwww.klook.com%2Fja%2Fhotels%2F" target="_blank" rel="noopener sponsored nofollow">西面の宿を見る</a>
           <a class="btn small ghost full" href="https://3ha.in/r/1093653" target="_blank" rel="noopener noreferrer sponsored">アゴダで西面の宿の特価を見る</a>
+          </div>
         </article>
         <article class="card stay" data-cat="deals">
+          <div class="stay-photo">
+            <img src="assets/photos/stay-nampo.jpg?v=20261216g" width="900" height="563" alt="甘川文化村の色とりどりの家並み" loading="lazy" decoding="async">
+          </div>
+          <div class="stay-body">
           <div class="stay-top"><span class="stay-no">04</span><span class="badge">市場・街歩き</span></div>
           <h3>南浦洞・チャガルチ</h3>
           <p>市場・国際市場・甘川文化村への入口。朝ごはんの豚クッパと屋台が近い、街歩きの拠点です。</p>
           <p class="stay-pick">向いている人：食べ歩き／市場と坂の街並み／釜山駅発着</p>
           <a class="btn small ghost full" href="https://affiliate.klook.com/redirect?aid=144596&amp;k_site=https%3A%2F%2Fwww.klook.com%2Fja%2Fhotels%2F" target="_blank" rel="noopener sponsored nofollow">南浦洞の宿を見る</a>
           <a class="btn small ghost full" href="https://3ha.in/r/1093653" target="_blank" rel="noopener noreferrer sponsored">アゴダで南浦洞の宿の特価を見る</a>
+          </div>
         </article>
       </div>
       <p class="fine">エリアを決めたら、宿泊ページの検索窓に「해운대」「광안리」「서면」「남포동」を入れると絞り込めます（日本語のエリア名でも検索できます）。KlookとAgoda（アゴダ）の両方で料金を見比べるのがおすすめです。料金・空き状況・キャンセル条件は予約ページで確認してください。</p>
@@ -1376,6 +1412,7 @@
     <p><strong>広告・アフィリエイトについて</strong>：当サイト「釜山リアルガイド（BUSAN REAL GUIDE）」は、Klook（クルック）、Agoda（アゴダ／3hoursahead 経由）などのアフィリエイトプログラムに参加しており、掲載リンクから予約・購入された場合に紹介料を受け取ることがあります。お客様が支払う料金は変わりません。掲載する店舗・施設は紹介料の有無に関係なく、現地目線で選んでいます。</p>
     <p><strong>運営</strong>：BUSAN REAL GUIDE ／ お問い合わせ：<a href="mailto:samsam0963@naver.com">samsam0963@naver.com</a></p>
     <p>施設の営業時間・料金・運行状況は変わることがあります。訪問前に現地・公式の案内で確認してください。天気と為替は参考値です。</p>
+    <p class="photo-credit"><strong>写真の出典</strong>：海雲台＝<a href="https://commons.wikimedia.org/wiki/File:Busan_City_Haeundae_Beach_KOGL_(01).jpg" target="_blank" rel="noopener">釜山市（공공누리 제1유형）</a>／海雲台マリンシティ夜景＝<a href="https://commons.wikimedia.org/wiki/File:Busan_Haeundae-gu_Night_View.jpg" target="_blank" rel="noopener">최경이（공공누리 제1유형）</a>／広安里・西面＝<a href="https://commons.wikimedia.org/wiki/File:Busan_Gwangalli_Night.jpg" target="_blank" rel="noopener">Carey Ciuro（CC BY 2.0）</a>・<a href="https://commons.wikimedia.org/wiki/File:Seomyeon,_Busan.jpg" target="_blank" rel="noopener">Carey Ciuro（CC BY 2.0）</a>・<a href="https://commons.wikimedia.org/wiki/File:Seomyeon_Rotary.jpg" target="_blank" rel="noopener">Christophe95（CC BY-SA 4.0）</a>／甘川文化村＝<a href="https://commons.wikimedia.org/wiki/File:Gamcheon_Culture_Village_View_blue_sky.jpg" target="_blank" rel="noopener">VaneTrz20（CC0）</a>・<a href="https://commons.wikimedia.org/wiki/File:Gamcheon_Culture_Village.jpg" target="_blank" rel="noopener">Bernard Gagnon（CC0）</a>／海東龍宮寺＝<a href="https://commons.wikimedia.org/wiki/File:Haedong_Yonggungsa_Temple,_Busan,_South_Korea.jpg" target="_blank" rel="noopener">Anna L Martin（CC BY 2.0）</a>。いずれも Wikimedia Commons の写真を表示用にサイズ調整して使用しています。広安里の宿の写真は宿泊先の提供写真、カフェ・セドナの写真は店舗提供です。</p>
     <p class="copy">© 2026 BUSAN REAL GUIDE ・ 更新 2026年12月16日</p>
   </div>
 </footer>
