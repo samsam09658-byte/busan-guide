@@ -16,17 +16,25 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
 (() => {
   'use strict';
 
+  /* 繁體中文版（/zh-tw/）は <html lang="zh-TW"> で判定し、通貨を TWD↔KRW に切り替える */
+  const IS_ZH = /^zh/i.test(document.documentElement.lang || '');
+  const LOCALE = IS_ZH ? 'zh-TW' : 'ja-JP';
+
   const WEATHER_URL =
     'https://api.open-meteo.com/v1/forecast' +
     '?latitude=35.1796&longitude=129.0756' +
     '&current=temperature_2m,weather_code' +
     '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code' +
     '&timezone=Asia%2FSeoul&forecast_days=7';
-  const FX_URL = 'https://open.er-api.com/v6/latest/JPY';
+  const FX_URL = IS_ZH
+    ? 'https://open.er-api.com/v6/latest/TWD'
+    : 'https://open.er-api.com/v6/latest/JPY';
 
-  /* 円↔ウォン計算用の状態。通信できないときは目安の固定レートで計算します。 */
-  const FALLBACK_JPY_KRW = 9.5;   /* 1円あたりのウォン（目安） */
-  let fxRate = null;              /* KRW per 1 JPY */
+  /* 円(または台湾ドル)↔ウォン計算用の状態。通信できないときは目安の固定レートで計算します。 */
+  const FALLBACK_JPY_KRW = 9.5;    /* 1円あたりのウォン（目安） */
+  const FALLBACK_TWD_KRW = 40.5;   /* 1台湾ドルあたりのウォン（目安） */
+  const FALLBACK_RATE = IS_ZH ? FALLBACK_TWD_KRW : FALLBACK_JPY_KRW;
+  let fxRate = null;               /* KRW per 1 JPY / 1 TWD */
   let fxIsLive = false;
 
   const $ = (id) => document.getElementById(id);
@@ -63,11 +71,24 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
     96: ['⛈️', '雷雨（ひょう）'],
     99: ['⛈️', '激しい雷雨']
   };
-  const wxInfo = (code) => WMO[code] || ['🌡️', '天気情報'];
+  const WMO_ZH = {
+    0: '晴朗', 1: '晴時多雲', 2: '多雲時晴', 3: '多雲',
+    45: '霧', 48: '霧（結冰）', 51: '毛毛雨', 53: '毛毛雨', 55: '較強毛毛雨',
+    56: '凍毛毛雨', 57: '凍毛毛雨', 61: '小雨', 63: '雨', 65: '大雨',
+    66: '凍雨', 67: '凍雨', 71: '小雪', 73: '雪', 75: '大雪', 77: '雪粒',
+    80: '短暫小雨', 81: '陣雨', 82: '強陣雨', 85: '陣雪', 86: '強陣雪',
+    95: '雷雨', 96: '雷雨（冰雹）', 99: '強烈雷雨'
+  };
+  const wxInfo = (code) => {
+    const e = WMO[code] || ['🌡️', IS_ZH ? '天氣資訊' : '天気情報'];
+    return [e[0], IS_ZH ? (WMO_ZH[code] || '天氣資訊') : e[1]];
+  };
 
-  const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+  const WEEK = IS_ZH
+    ? ['日', '一', '二', '三', '四', '五', '六']
+    : ['日', '月', '火', '水', '木', '金', '土'];
   const num = (v, d = 0) =>
-    Number(v).toLocaleString('ja-JP', { minimumFractionDigits: d, maximumFractionDigits: d });
+    Number(v).toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 
   async function getJSON(url, ms = 9000) {
     const ctrl = new AbortController();
@@ -83,6 +104,14 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
 
   /* ---------- weather ---------- */
   function clothingHint(t) {
+    if (IS_ZH) {
+      if (t >= 27) return '短袖就夠了。陽光強，記得戴帽子和多喝水。';
+      if (t >= 23) return '短袖＋薄外套。海邊起風時會涼一點。';
+      if (t >= 19) return '長袖加薄外套。早晚記得多穿一件。';
+      if (t >= 13) return '建議大衣或厚外套。海風會讓體感溫度更低。';
+      if (t >= 5)  return '羽絨衣或羊毛大衣＋圍巾比較安心。';
+      return '做好保暖。羽絨衣、手套、厚襪子都帶上。';
+    }
     if (t >= 27) return '半袖で十分。日差しが強いので帽子と水分を。';
     if (t >= 23) return '半袖＋薄い羽織り。海辺は風が出ると涼しくなります。';
     if (t >= 19) return '長袖に軽いジャケット。朝晩は1枚多く。';
@@ -98,7 +127,9 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
 
     $('wx-emoji').textContent = emoji;
     $('wx-temp').textContent = num(cur.temperature_2m, 1);
-    $('wx-desc').textContent = `${label} ・ 釜山（海雲台・西面エリア基準）`;
+    $('wx-desc').textContent = IS_ZH
+      ? `${label} ・ 釜山（海雲台・西面一帶）`
+      : `${label} ・ 釜山（海雲台・西面エリア基準）`;
     $('hero-temp').textContent = num(cur.temperature_2m, 0);
 
     const times = daily.time || [];
@@ -111,7 +142,9 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
     list.textContent = '';
     times.forEach((iso, i) => {
       const d = new Date(iso + 'T12:00:00+09:00');
-      const dw = i === 0 ? '今日' : i === 1 ? '明日' : WEEK[d.getDay()] + '';
+      const dw = IS_ZH
+        ? (i === 0 ? '今天' : i === 1 ? '明天' : '週' + WEEK[d.getDay()])
+        : (i === 0 ? '今日' : i === 1 ? '明日' : WEEK[d.getDay()] + '');
       const li = document.createElement('li');
       li.className = 'wx-day' + (i === 0 ? ' is-today' : '');
       li.innerHTML =
@@ -120,7 +153,9 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
         `<span class="dt">${Math.round(max[i])}°</span>` +
         `<span class="dn">${Math.round(min[i])}°</span>` +
         `<span class="dp">${rain[i] ?? 0}%</span>`;
-      li.title = `${dw}${i < 2 ? '' : '曜日'} ${wxInfo(codes[i])[1]} ・ 最高 ${Math.round(max[i])}° / 最低 ${Math.round(min[i])}° ・ 降水 ${rain[i] ?? 0}%`;
+      li.title = IS_ZH
+        ? `${dw} ${wxInfo(codes[i])[1]} ・ 最高 ${Math.round(max[i])}° / 最低 ${Math.round(min[i])}° ・ 降雨 ${rain[i] ?? 0}%`
+        : `${dw}${i < 2 ? '' : '曜日'} ${wxInfo(codes[i])[1]} ・ 最高 ${Math.round(max[i])}° / 最低 ${Math.round(min[i])}° ・ 降水 ${rain[i] ?? 0}%`;
       list.appendChild(li);
     });
 
@@ -129,31 +164,48 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
     const rainiest = times
       .map((iso, i) => ({ i, p: rain[i] ?? 0, iso }))
       .filter((x) => x.p >= 50)
-      .map((x) => (x.i === 0 ? '今日' : x.i === 1 ? '明日' : WEEK[new Date(x.iso + 'T12:00:00+09:00').getDay()] + '曜'));
+      .map((x) => {
+        const w = WEEK[new Date(x.iso + 'T12:00:00+09:00').getDay()];
+        if (IS_ZH) return x.i === 0 ? '今天' : x.i === 1 ? '明天' : '週' + w;
+        return x.i === 0 ? '今日' : x.i === 1 ? '明日' : w + '曜';
+      });
     const lines = [];
-    lines.push(
-      rainiest.length
-        ? `雨の可能性：${rainiest.slice(0, 3).join('・')}（降水確率50%以上）。傘かレインポンチョを。`
-        : 'この一週間は雨の可能性が低め。歩きやすい日和です。'
-    );
-    const coldest = Math.min(...min.map((v) => Number(v)));
-    if (Number.isFinite(coldest) && coldest <= 2) lines.push(`最低 ${Math.round(coldest)}° まで下がる日があります。`);
-    if (Math.max(...maxes) - Math.min(...maxes) >= 9) lines.push('日ごとの気温差が大きめ。重ね着が正解。');
+    if (IS_ZH) {
+      lines.push(
+        rainiest.length
+          ? `可能下雨：${rainiest.slice(0, 3).join('、')}（降雨機率 50% 以上）。記得帶傘或輕便雨衣。`
+          : '這週降雨機率偏低，適合出門散步。'
+      );
+      const coldest = Math.min(...min.map((v) => Number(v)));
+      if (Number.isFinite(coldest) && coldest <= 2) lines.push(`最低會降到 ${Math.round(coldest)}° 的日子，記得多加一件。`);
+      if (Math.max(...maxes) - Math.min(...maxes) >= 9) lines.push('日夜溫差偏大，洋蔥式穿搭最保險。');
+    } else {
+      lines.push(
+        rainiest.length
+          ? `雨の可能性：${rainiest.slice(0, 3).join('・')}（降水確率50%以上）。傘かレインポンチョを。`
+          : 'この一週間は雨の可能性が低め。歩きやすい日和です。'
+      );
+      const coldest = Math.min(...min.map((v) => Number(v)));
+      if (Number.isFinite(coldest) && coldest <= 2) lines.push(`最低 ${Math.round(coldest)}° まで下がる日があります。`);
+      if (Math.max(...maxes) - Math.min(...maxes) >= 9) lines.push('日ごとの気温差が大きめ。重ね着が正解。');
+    }
     $('wx-line').textContent = lines.join(' ');
 
     if (typeof cur.temperature_2m === 'number') $('wear-text').textContent = clothingHint(cur.temperature_2m);
 
     const now = new Date();
     $('wx-updated').textContent =
-      `更新 ${now.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Seoul' })}（釜山時間）`;
+      `更新 ${now.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Seoul' })}（釜山時間）`;
   }
 
   function weatherError() {
     $('wx-emoji').textContent = '🌥️';
     $('wx-temp').textContent = '--';
-    $('wx-desc').textContent = '天気を読み込めませんでした';
-    $('wx-line').innerHTML = '少し待って <button class="retry" type="button" id="wx-retry">再読み込み</button>';
-    $('wx-updated').textContent = '接続エラー';
+    $('wx-desc').textContent = IS_ZH ? '無法載入天氣' : '天気を読み込めませんでした';
+    $('wx-line').innerHTML = IS_ZH
+      ? '稍等一下 <button class="retry" type="button" id="wx-retry">重新載入</button>'
+      : '少し待って <button class="retry" type="button" id="wx-retry">再読み込み</button>';
+    $('wx-updated').textContent = IS_ZH ? '連線錯誤' : '接続エラー';
     $('wx-days').textContent = '';
     const btn = $('wx-retry');
     if (btn) btn.addEventListener('click', () => loadWeather(0), { once: true });
@@ -174,17 +226,24 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
 
   /* ---------- FX ---------- */
   function renderFx(data) {
-    const krw = data?.rates?.KRW; /* KRW per 1 JPY */
+    const krw = data?.rates?.KRW; /* KRW per 1 JPY / 1 TWD */
     if (typeof krw !== 'number') throw new Error('no rate');
-    const per100 = krw * 100;      /* ₩ per 100円 */
-    const yenPer1000 = 1000 / krw; /* 円 per 1,000ウォン */
+    const per100 = krw * 100;      /* ₩ per 100円 / 100台幣 */
+    const yenPer1000 = 1000 / krw; /* 円 or 台幣 per 1,000ウォン */
 
     $('fx-100').textContent = num(per100, 0);
-    $('fx-1').textContent = `1円 = ${num(krw, 2)}ウォン`;
     $('hero-fx').textContent = num(per100, 0);
-    $('fx-1k').textContent = `${num(yenPer1000, 0)}円`;
-    $('fx-10kjpy').textContent = `${num(per100 * 100, 0)}ウォン`;
-    $('fx-50kkrw').textContent = `${num(50000 / krw, 0)}円`;
+    if (IS_ZH) {
+      $('fx-1').textContent = `1 台幣 = ${num(krw, 2)} 韓元`;
+      $('fx-1k').textContent = `${num(yenPer1000, 0)} 台幣`;
+      $('fx-10kjpy').textContent = `${num(per100 * 100, 0)} 韓元`;
+      $('fx-50kkrw').textContent = `${num(50000 / krw, 0)} 台幣`;
+    } else {
+      $('fx-1').textContent = `1円 = ${num(krw, 2)}ウォン`;
+      $('fx-1k').textContent = `${num(yenPer1000, 0)}円`;
+      $('fx-10kjpy').textContent = `${num(per100 * 100, 0)}ウォン`;
+      $('fx-50kkrw').textContent = `${num(50000 / krw, 0)}円`;
+    }
 
     fxRate = krw;
     fxIsLive = true;
@@ -193,7 +252,7 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
     const t = data.time_last_update_utc ? new Date(data.time_last_update_utc) : new Date();
     const md = `${t.getUTCMonth() + 1}/${t.getUTCDate()}`;
     const hm = `${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')}`;
-    $('fx-updated').textContent = `${md} ${hm} UTC 時点`;
+    $('fx-updated').textContent = IS_ZH ? `${md} ${hm} UTC 更新` : `${md} ${hm} UTC 時点`;
   }
 
   async function loadFx(attempt = 0) {
@@ -201,11 +260,13 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
       renderFx(await getJSON(FX_URL));
     } catch (e) {
       if (attempt < 1) return setTimeout(() => loadFx(attempt + 1), 1800);
-      fxRate = FALLBACK_JPY_KRW;
+      fxRate = FALLBACK_RATE;
       fxIsLive = false;
       $('fx-100').textContent = '---';
-      $('fx-1').textContent = '為替レートを読み込めませんでした（目安のレートで計算）';
-      $('fx-updated').textContent = '接続エラー';
+      $('fx-1').textContent = IS_ZH
+        ? '無法載入匯率（以參考匯率計算）'
+        : '為替レートを読み込めませんでした（目安のレートで計算）';
+      $('fx-updated').textContent = IS_ZH ? '連線錯誤' : '接続エラー';
       renderConverter();
     }
   }
@@ -318,7 +379,9 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
   /* ---------- Q&A board ---------- */
   const QNA_SITE = 'busan';
   const QNA_KEY = 'busan_qna_preview_v1';
-  const CAT_LABEL = { food: 'グルメ・カフェ', stay: 'ホテル・パス', move: '交通・買い物' };
+  const CAT_LABEL = IS_ZH
+    ? { food: '美食・咖啡廳', stay: '住宿・通行證', move: '交通・購物' }
+    : { food: 'グルメ・カフェ', stay: 'ホテル・パス', move: '交通・買い物' };
   const SB = window.SUPABASE_CONFIG || {};
   const SB_URL = typeof SB.url === 'string' ? SB.url.trim() : '';
   const SB_KEY = typeof SB.anonKey === 'string' ? SB.anonKey.trim() : '';
@@ -367,20 +430,20 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
   function qnaDate(iso) {
     const d = new Date(iso);
     if (isNaN(d)) return '';
-    return d.toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' });
+    return d.toLocaleDateString(LOCALE, { month: 'numeric', day: 'numeric' });
   }
 
   function qnaItemHTML(it) {
-    const cat = CAT_LABEL[it.category] || '質問';
-    const who = esc(it.author_name || '旅行者') + (it.created_at ? ' ・ ' + qnaDate(it.created_at) : '');
+    const cat = CAT_LABEL[it.category] || (IS_ZH ? '問題' : '質問');
+    const who = esc(it.author_name || (IS_ZH ? '旅客' : '旅行者')) + (it.created_at ? ' ・ ' + qnaDate(it.created_at) : '');
     const tag = it.mine
-      ? '<span class="badge sun">この端末の下書き</span>'
+      ? `<span class="badge sun">${IS_ZH ? '此裝置的草稿' : 'この端末の下書き'}</span>`
       : `<span class="badge">${esc(cat)}</span>`;
     return (
       `<div class="card-top">${tag}<span class="dim">${who}</span></div>` +
       `<h3>${esc(it.title)}</h3>` +
       `<p class="q-body">${esc(it.body)}</p>` +
-      (it.answer ? `<p class="qna-answer"><b class="qna-who">釜山リアルガイドの回答</b>${esc(it.answer)}</p>` : '')
+      (it.answer ? `<p class="qna-answer"><b class="qna-who">${IS_ZH ? '釜山真實指南的回覆' : '釜山リアルガイドの回答'}</b>${esc(it.answer)}</p>` : '')
     );
   }
 
@@ -429,17 +492,17 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
       if (logoutBtn) logoutBtn.hidden = true;
       if (qnaUserEl) {
         qnaUserEl.textContent = qnaClient
-          ? 'ログインすると、ニックネームで質問が掲載されます。'
-          : 'ログインはサーバー接続後に使えます。今の質問はこの端末にだけ保存されます。';
+          ? (IS_ZH ? '登入後，就能用暱稱張貼問題。' : 'ログインすると、ニックネームで質問が掲載されます。')
+          : (IS_ZH ? '登入功能會在連上伺服器後啟用。現在的問題只會儲存在這台裝置。' : 'ログインはサーバー接続後に使えます。今の質問はこの端末にだけ保存されます。');
       }
       return;
     }
     const meta = qnaUser.user_metadata || {};
-    const nick = meta.nickname || meta.full_name || meta.name || meta.preferred_username || 'ゲスト';
+    const nick = meta.nickname || meta.full_name || meta.name || meta.preferred_username || (IS_ZH ? '訪客' : 'ゲスト');
     if (googleBtn) googleBtn.hidden = true;
     if (lineBtn) lineBtn.hidden = true;
     if (logoutBtn) logoutBtn.hidden = false;
-    if (qnaUserEl) qnaUserEl.textContent = `${nick} さんでログイン中`;
+    if (qnaUserEl) qnaUserEl.textContent = IS_ZH ? `${nick} 登入中` : `${nick} さんでログイン中`;
   }
 
   async function saveProfile(consent) {
@@ -482,7 +545,7 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
     if (!SB_READY) {
       qnaItems = readLocal().map((it) => ({ ...it, mine: true }));
       renderQna();
-      qnaStatusSet(false, 'ログイン・データベースの準備中です。投稿した質問はこの端末に一時保存されます。');
+      qnaStatusSet(false, IS_ZH ? '正在準備登入與資料庫。張貼的問題會暫時保存在這台裝置。' : 'ログイン・データベースの準備中です。投稿した質問はこの端末に一時保存されます。');
       return;
     }
     try {
@@ -499,21 +562,21 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
         loadQuestions();
       });
       await loadQuestions();
-      qnaStatusSet(true, '質問はサーバーに保存され、訪問した方も読めます。回答は順番にお返事します。');
+      qnaStatusSet(true, IS_ZH ? '問題會儲存在伺服器上，其他訪客也能看到。回覆會依序為你解答。' : '質問はサーバーに保存され、訪問した方も読めます。回答は順番にお返事します。');
     } catch (e) {
       qnaClient = null;
       qnaUser = null;
       qnaItems = readLocal().map((it) => ({ ...it, mine: true }));
       renderQna();
       paintQnaUser();
-      qnaStatusSet(false, 'ログインサーバーに接続できませんでした。投稿した質問はこの端末に一時保存されます。');
+      qnaStatusSet(false, IS_ZH ? '無法連線到登入伺服器。張貼的問題會暫時保存在這台裝置。' : 'ログインサーバーに接続できませんでした。投稿した質問はこの端末に一時保存されます。');
     }
   }
 
   if (googleBtn) {
     googleBtn.addEventListener('click', async () => {
       if (!qnaClient) {
-        qnaSay('Googleログインはサーバー接続後に使えます。今の質問はこの端末にだけ保存されます。');
+        qnaSay(IS_ZH ? 'Google 登入會在連上伺服器後啟用。現在的問題只會儲存在這台裝置。' : 'Googleログインはサーバー接続後に使えます。今の質問はこの端末にだけ保存されます。');
         return;
       }
       try {
@@ -522,7 +585,7 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
           options: { redirectTo: location.origin + location.pathname }
         });
       } catch (e) {
-        qnaSay('ログイン画面を開けませんでした。少し待ってからもう一度お試しください。');
+        qnaSay(IS_ZH ? '無法開啟登入畫面。請稍等一下再試一次。' : 'ログイン画面を開けませんでした。少し待ってからもう一度お試しください。');
       }
     });
   }
@@ -530,8 +593,8 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
   if (lineBtn) {
     lineBtn.addEventListener('click', () => {
       qnaSay(qnaClient
-        ? 'LINEログインは準備中です。Googleでのログインをご利用ください。'
-        : 'LINEログインは準備中です。サーバー接続後、Googleログインをご利用ください。');
+        ? (IS_ZH ? 'LINE 登入正在準備中，請改用 Google 登入。' : 'LINEログインは準備中です。Googleでのログインをご利用ください。')
+        : (IS_ZH ? 'LINE 登入正在準備中。連上伺服器後請改用 Google 登入。' : 'LINEログインは準備中です。サーバー接続後、Googleログインをご利用ください。'));
     });
   }
 
@@ -540,7 +603,7 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
       if (qnaClient) { try { await qnaClient.auth.signOut(); } catch (e) {} }
       qnaUser = null;
       paintQnaUser();
-      qnaSay('ログアウトしました。');
+      qnaSay(IS_ZH ? '已登出。' : 'ログアウトしました。');
     });
   }
 
@@ -552,16 +615,16 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
       const category = $('qna-cat')?.value || 'food';
       const consent = $('qna-consent')?.checked;
 
-      if (title.length < 2) return qnaSay('タイトルは2文字以上で入力してください。');
-      if (body.length < 5) return qnaSay('質問の内容は5文字以上で入力してください。');
-      if (!consent) return qnaSay('プライバシーポリシーへの同意が必要です。');
+      if (title.length < 2) return qnaSay(IS_ZH ? '標題請輸入 2 個字以上。' : 'タイトルは2文字以上で入力してください。');
+      if (body.length < 5) return qnaSay(IS_ZH ? '問題內容請輸入 5 個字以上。' : '質問の内容は5文字以上で入力してください。');
+      if (!consent) return qnaSay(IS_ZH ? '必須同意隱私權政策。' : 'プライバシーポリシーへの同意が必要です。');
 
       if (!qnaClient) {
         const items = readLocal();
         items.unshift({
           id: 'local-' + Date.now(),
           title, body, category,
-          author_name: '下書き（この端末）',
+          author_name: IS_ZH ? '草稿（此裝置）' : '下書き（この端末）',
           created_at: new Date().toISOString(),
           mine: true
         });
@@ -569,14 +632,14 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
         qnaItems = items.map((it) => ({ ...it, mine: true }));
         renderQna();
         qnaForm.reset();
-        qnaSay('この端末に一時保存しました。データベースとログインを接続すると、そのままボードに掲載できます。');
+        qnaSay(IS_ZH ? '已暫時儲存在這台裝置。連上資料庫與登入後，就能直接刊登在問題板上。' : 'この端末に一時保存しました。データベースとログインを接続すると、そのままボードに掲載できます。');
         return;
       }
 
-      if (!qnaUser) return qnaSay('ログインしてから投稿できます。');
+      if (!qnaUser) return qnaSay(IS_ZH ? '登入後才能張貼問題。' : 'ログインしてから投稿できます。');
 
       const meta = qnaUser.user_metadata || {};
-      const nick = meta.nickname || meta.full_name || meta.name || '旅行者';
+      const nick = meta.nickname || meta.full_name || meta.name || (IS_ZH ? '旅客' : '旅行者');
       const btn = $('qna-submit');
       if (btn) btn.disabled = true;
       try {
@@ -591,17 +654,17 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
         if (error) throw error;
         await saveProfile(consent);
         qnaForm.reset();
-        qnaSay('質問を投稿しました。回答がついたらお知らせします。');
+        qnaSay(IS_ZH ? '已張貼問題。有回覆時會通知你。' : '質問を投稿しました。回答がついたらお知らせします。');
         await loadQuestions();
       } catch (e) {
-        qnaSay('投稿できませんでした。少し待ってからもう一度お試しください。(' + (e.message || 'error') + ')');
+        qnaSay((IS_ZH ? '無法張貼問題。請稍等一下再試一次。(' : '投稿できませんでした。少し待ってからもう一度お試しください。(') + (e.message || 'error') + ')');
       } finally {
         if (btn) btn.disabled = false;
       }
     });
   }
 
-  /* ---------- 両替かんたん計算 ---------- */
+  /* ---------- 匯率快速換算 / 両替かんたん計算 ---------- */
   const calcIn = $('calc-in');
   const calcOut = $('calc-out');
   const calcRateEl = $('calc-rate');
@@ -625,17 +688,18 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
       calcOut.textContent = '—';
       return;
     }
-    const rate = fxRate || FALLBACK_JPY_KRW;
+    const rate = fxRate || FALLBACK_RATE;
     calcOut.textContent = calcDir === 'jpy2krw'
       ? '₩ ' + num(Math.round(amount * rate))
-      : '¥ ' + num(Math.round(amount / rate));
+      : (IS_ZH ? 'NT$ ' : '¥ ') + num(Math.round(amount / rate));
   }
 
   function renderConverter() {
     if (calcRateEl) {
-      const rate = fxRate || FALLBACK_JPY_KRW;
-      calcRateEl.textContent =
-        (fxIsLive ? '現在 ' : '目安 ') + '1円 = ' + rate.toFixed(2) + 'ウォン';
+      const rate = fxRate || FALLBACK_RATE;
+      calcRateEl.textContent = IS_ZH
+        ? (fxIsLive ? '目前 ' : '參考 ') + '1 台幣 = ' + rate.toFixed(2) + ' 韓元'
+        : (fxIsLive ? '現在 ' : '目安 ') + '1円 = ' + rate.toFixed(2) + 'ウォン';
     }
     calcUpdate();
   }
@@ -653,12 +717,18 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
     }
     if (chipsJpy) chipsJpy.hidden = !isJpy;
     if (chipsKrw) chipsKrw.hidden = isJpy;
-    if (calcInLabel) calcInLabel.textContent = isJpy ? '日本円（¥）' : '韓国ウォン（₩）';
-    if (calcOutLabel) calcOutLabel.textContent = isJpy ? '韓国ウォン（₩）' : '日本円（¥）';
+    if (calcInLabel) calcInLabel.textContent = isJpy
+      ? (IS_ZH ? '新台幣（NT$）' : '日本円（¥）')
+      : (IS_ZH ? '韓元（₩）' : '韓国ウォン（₩）');
+    if (calcOutLabel) calcOutLabel.textContent = isJpy
+      ? (IS_ZH ? '韓元（₩）' : '韓国ウォン（₩）')
+      : (IS_ZH ? '新台幣（NT$）' : '日本円（¥）');
     if (calcIn) {
       calcIn.value = '';
       calcIn.placeholder = isJpy ? '1000' : '10000';
-      calcIn.setAttribute('aria-label', (isJpy ? '日本円' : '韓国ウォン') + 'の金額');
+      calcIn.setAttribute('aria-label', isJpy
+        ? (IS_ZH ? '新台幣金額' : '日本円の金額')
+        : (IS_ZH ? '韓元金額' : '韓国ウォンの金額'));
     }
     calcUpdate();
   }
@@ -670,7 +740,7 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
   const calcSwap = $('calc-swap');
   if (calcSwap) {
     calcSwap.addEventListener('click', () => {
-      const rate = fxRate || FALLBACK_JPY_KRW;
+      const rate = fxRate || FALLBACK_RATE;
       const amount = calcNumber(calcIn ? calcIn.value : '');
       const converted = amount ? (calcDir === 'jpy2krw' ? amount * rate : amount / rate) : 0;
       setCalcDir(calcDir === 'jpy2krw' ? 'krw2jpy' : 'jpy2krw');
@@ -789,9 +859,9 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
     if (copyBtn) {
       const card = copyBtn.closest('.phrase');
       const kr = card ? card.querySelector('.phrase-kr') : null;
-      const original = 'コピー';
+      const original = copyBtn.textContent;
       copyToClipboard(kr ? kr.textContent.trim() : '').then((ok) => {
-        copyBtn.textContent = ok ? 'コピーしました' : 'コピーできません';
+        copyBtn.textContent = ok ? (IS_ZH ? '已複製' : 'コピーしました') : (IS_ZH ? '無法複製' : 'コピーできません');
         setTimeout(() => { copyBtn.textContent = original; }, 1600);
       });
     }
@@ -821,7 +891,7 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
         if (addrInput) addrInput.focus();
         return;
       }
-      showPhrase(value, 'この住所まで行ってください（運転手の方に見せてください）');
+      showPhrase(value, IS_ZH ? '請帶我到這個地址（給司機看）' : 'この住所まで行ってください（運転手の方に見せてください）');
     });
   }
 
@@ -829,11 +899,17 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
   const shareBtn = $('share-page');
   if (shareBtn) {
     shareBtn.addEventListener('click', async () => {
-      const data = {
-        title: '釜山リアルガイド｜地元目線の釜山旅行ガイド',
-        text: '釜山の天気・両替計算・指差し韓国語カードが1ページに。',
-        url: location.href.split('#')[0]
-      };
+      const data = IS_ZH
+        ? {
+            title: '釜山真實指南｜在地視角的釜山自由行指南',
+            text: '釜山天氣・匯率換算・韓語指指卡，全部都在這一頁。',
+            url: location.href.split('#')[0]
+          }
+        : {
+            title: '釜山リアルガイド｜地元目線の釜山旅行ガイド',
+            text: '釜山の天気・両替計算・指差し韓国語カードが1ページに。',
+            url: location.href.split('#')[0]
+          };
       const original = shareBtn.innerHTML;
       if (navigator.share) {
         try {
@@ -845,7 +921,9 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
         }
       }
       const ok = await copyToClipboard(data.url);
-      shareBtn.textContent = ok ? 'URLをコピーしました' : 'このページのURLをコピーできませんでした';
+      shareBtn.textContent = ok
+        ? (IS_ZH ? '已複製網址' : 'URLをコピーしました')
+        : (IS_ZH ? '無法複製這頁的網址' : 'このページのURLをコピーできませんでした');
       setTimeout(() => { shareBtn.innerHTML = original; }, 2000);
     });
   }
