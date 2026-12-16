@@ -28,6 +28,7 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
       email: 'メールアドレス',
       password: 'パスワード（8文字以上）',
       nickname: 'ニックネーム（任意）',
+      optin: '福岡の新しい宿オープン情報・限定クーポンをメールで受け取る（任意）',
       signin: 'ログイン',
       signup: '新規登録',
       google: 'Googleで続ける',
@@ -72,6 +73,7 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
       email: '이메일',
       password: '비밀번호 (8자 이상)',
       nickname: '닉네임 (선택)',
+      optin: '후쿠오카 새 숙소 오픈 소식·한정 쿠폰을 이메일로 받기 (선택)',
       signin: '로그인',
       signup: '회원가입',
       google: 'Google로 계속하기',
@@ -116,6 +118,7 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
       email: '電子郵件',
       password: '密碼（8 個字元以上）',
       nickname: '暱稱（選填）',
+      optin: '接收福岡新住宿開幕資訊與限定優惠券通知（選填）',
       signin: '登入',
       signup: '註冊新帳號',
       google: '使用 Google 繼續',
@@ -199,6 +202,7 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
              <label>${T.email}<input type="email" id="sb-email" autocomplete="email" required></label>
              <label>${T.password}<input type="password" id="sb-pass" autocomplete="current-password" minlength="8" required></label>
              <label id="sb-nick-wrap">${T.nickname}<input type="text" id="sb-nick" autocomplete="nickname" maxlength="20"></label>
+             <label class="sb-optin" id="sb-optin-wrap"><input type="checkbox" id="sb-optin"><span>${T.optin}</span></label>
              <div class="sb-row">
                <button type="submit" class="sb-primary" id="sb-signin">${T.signin}</button>
                <button type="button" class="sb-ghost" id="sb-signup">${T.signup}</button>
@@ -551,7 +555,7 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
       const s = await client.auth.getSession();
       user = (s.data && s.data.session && s.data.session.user) || null;
       paintAuth();
-      await saveProfile();
+      await saveProfile(isSignup ? { marketingOptIn: !!($('#sb-optin') && $('#sb-optin').checked) } : null);
       await loadItems();
       if (user) closeModal();
     } catch (e) {
@@ -559,17 +563,24 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
     }
   }
 
-  async function saveProfile() {
+  async function saveProfile(extra) {
     if (!client || !user) return;
     try {
       const meta = user.user_metadata || {};
-      await client.from('profiles').upsert({
+      const row = {
         id: user.id,
         site: SITE,
         provider: (user.app_metadata || {}).provider || 'email',
         email: user.email || null,
-        nickname: meta.nickname || meta.name || null
-      }, { onConflict: 'id,site' });
+        nickname: meta.nickname || meta.name || null,
+        preferred_city: SITE === 'busan' ? 'busan' : 'fukuoka'
+      };
+      /* 신규 회원가입 때만 선택한 수신 동의를 기록합니다(로그인 시 기존 값 유지). */
+      if (extra && typeof extra.marketingOptIn === 'boolean') {
+        row.marketing_opt_in = extra.marketingOptIn;
+        row.marketing_opt_in_at = extra.marketingOptIn ? new Date().toISOString() : null;
+      }
+      await client.from('profiles').upsert(row, { onConflict: 'id,site' });
     } catch (e) {}
   }
 

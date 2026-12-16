@@ -768,3 +768,166 @@ body.sb-lock{overflow:hidden}
   .sb-btn-label{max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sb-box{width:100%}
 }
+
+/* ===== Pickle · 커뮤니티 게시판 + 🚕 택시 쉐어 (community.js) ============= */
+#community,#taxi-share{scroll-margin-top:118px}
+@media (min-width:860px){#community,#taxi-share{scroll-margin-top:96px}}
+
+/* 사이트 색상 (busan-guide 는 --sea 계열, fukunyan 은 --coral 계열) */
+#community,#taxi-share{
+  --acc:var(--sea,#1f86c4);
+  --acc-deep:var(--sea-deep,#0f5c88);
+  --acc-soft:var(--sea-soft,#dcefff);
+  --acc-bg:var(--foam,#f5fbff);
+  --acc-line:var(--line-2,#bfe0f3);
+  --acc-shadow:rgba(31,134,196,.22);
+}
+#community,#taxi-share{
+  background:linear-gradient(180deg,rgba(255,255,255,0),var(--acc-bg) 36%,rgba(255,255,255,0) 100%);
+}
+
+.bd-head{margin-bottom:12px}
+.bd-head h2{font-size:clamp(20px,4.6vw,27px);line-height:1.35}
+.bd-sub{margin-top:6px;font-size:13.2px;color:var(--ink-soft);line-height:1.65}
+
+.bd-status{margin-bottom:12px;font-size:12.5px}
+.bd-filters{margin-bottom:12px}
+
+.bd-list{display:grid;gap:12px;margin-bottom:18px}
+.bd-item{
+  background:var(--paper,#fff);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow-sm);padding:clamp(14px,3.4vw,18px);
+}
+.bd-item.is-mine{border-color:var(--acc-line);background:var(--acc-bg)}
+.bd-item h3{font-size:clamp(15px,3.8vw,17px);margin:2px 0 8px;line-height:1.5}
+.bd-body{font-size:13.4px;color:var(--ink-soft);white-space:pre-wrap;line-height:1.72}
+.bd-item .card-top{justify-content:flex-start;flex-wrap:wrap;margin-bottom:8px}
+.bd-item .card-top .dim{flex:1 1 auto}
+.bd-badge--question{background:#eef2ff;color:#3730a3}
+.bd-badge--review{background:var(--acc-soft);color:var(--acc-deep)}
+.bd-badge--tip{background:#fff4d6;color:#8a5a12}
+
+.bd-del{
+  margin-left:auto;border:1px solid var(--line);background:#fff;color:var(--ink-dim);
+  border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;line-height:1.4;
+}
+.bd-del:hover{color:#b91c1c;border-color:#fecaca;background:#fef2f2}
+.bd-del--c{padding:0;width:22px;height:22px;border-radius:50%;font-size:10px;text-align:center}
+
+.bd-empty{font-size:13px;color:var(--ink-dim);text-align:center;padding:16px;margin-bottom:14px}
+
+.bd-compose{padding:clamp(16px,3.6vw,24px);margin-top:6px}
+.bd-compose:hover{transform:none;box-shadow:var(--shadow)}
+.bd-compose-title{font-size:16.5px;margin-bottom:12px;line-height:1.4}
+
+/* 로그인 여부에 따라 댓글 입력/로그인 안내 전환 */
+#community-root:not(.is-auth) .bd-comment-form,
+#taxi-share-root:not(.is-auth) .bd-comment-form{display:none}
+#community-root.is-auth .bd-comment-login,
+#taxi-share-root.is-auth .bd-comment-login{display:none}
+
+.bd-comments{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.bd-comments-title{font-size:12px;font-weight:800;color:var(--acc-deep);margin-bottom:6px}
+.bd-ccount{background:var(--acc-soft);border-radius:999px;padding:0 7px;font-size:11px}
+.bd-comment-list{display:grid;gap:8px}
+.bd-comment{background:var(--acc-bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px}
+.bd-comment-top{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.bd-comment-top b{font-size:12px;color:var(--ink)}
+.bd-comment-top .dim{flex:1;font-size:10.5px}
+.bd-comment-body{font-size:13px;color:var(--ink-soft);white-space:pre-wrap;line-height:1.65}
+.bd-nocomment{font-size:12px;color:var(--ink-dim);padding:2px 0 6px}
+.bd-comment-form{display:flex;gap:6px;margin-top:8px}
+.bd-comment-input{
+  flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;background:#fff;
+  padding:9px 13px;font:inherit;font-size:13px;color:var(--ink);
+}
+.bd-comment-input:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-shadow)}
+.bd-comment-send{
+  flex:0 0 auto;border:0;border-radius:999px;background:var(--acc);color:#fff;
+  padding:9px 15px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;
+}
+.bd-comment-send:hover{background:var(--acc-deep)}
+.bd-comment-login,.bd-form-login{font-size:12px;color:var(--ink-dim);margin-top:8px;line-height:1.6}
+.bd-login-btn{
+  margin-left:4px;border:1px solid var(--acc);background:#fff;color:var(--acc-deep);
+  border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;
+}
+.bd-login-btn:hover{background:var(--acc-soft)}
+.bd-comment-msg{font-size:11.5px;color:#b45309;min-height:1em;margin-top:3px}
+
+/* ---------- 🚕 택시 쉐어 ---------- */
+.tx-safety{
+  background:var(--acc-bg);border:1px solid var(--acc-line);border-radius:var(--r);
+  padding:12px 15px;margin-bottom:12px;font-size:12.6px;color:var(--ink-soft);line-height:1.7;
+}
+.tx-safety strong{display:block;font-size:13px;color:var(--acc-deep);margin-bottom:4px}
+.tx-safety ul{display:grid;gap:3px;padding-left:17px;list-style:disc}
+
+.tx-form{padding:clamp(16px,3.6vw,24px);margin-bottom:16px}
+.tx-form:hover{transform:none;box-shadow:var(--shadow)}
+.tx-form .qna-form{gap:11px}
+.tx-grid2{display:grid;gap:11px}
+@media (min-width:600px){.tx-grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tx-warn{font-size:12px;color:#b45309;font-weight:700;margin-top:-4px}
+.tx-form select,.tx-form input[type="date"],.tx-form input[type="time"]{min-height:44px}
+
+.tx-pp{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;
+  background:var(--acc-bg);border:1px dashed var(--acc-line);border-radius:var(--r-sm);padding:10px 13px;
+}
+.tx-pp-label{font-size:11.5px;font-weight:800;color:var(--acc-deep);letter-spacing:.02em}
+.tx-pp-val{font-size:18px;color:var(--ink);font-weight:900}
+.tx-pp-val small{font-size:11px;font-weight:700;color:var(--ink-dim);margin-left:2px}
+.tx-pp-calc{flex:1 1 100%;font-size:11.5px;color:var(--ink-dim)}
+
+.tx-list{display:grid;gap:12px}
+.tx-item{
+  background:var(--paper,#fff);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow-sm);padding:clamp(14px,3.4vw,18px);
+}
+.tx-item.is-mine{border-color:var(--acc-line);background:var(--acc-bg)}
+.tx-item.is-closed{opacity:.74}
+.tx-item .card-top{justify-content:flex-start;flex-wrap:wrap;margin-bottom:8px}
+.tx-item .card-top .dim{flex:1 1 auto}
+.tx-pill{display:inline-flex;align-items:center;border-radius:999px;padding:4px 11px;font-size:11px;font-weight:800}
+.tx-pill.is-open{background:#dcfce7;color:#166534}
+.tx-pill.is-closed{background:#f1f5f9;color:#64748b}
+.tx-route{font-size:clamp(15.5px,4vw,18px);margin-bottom:6px;line-height:1.45}
+.tx-meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--ink-soft);font-weight:700;margin-bottom:8px}
+.tx-note{
+  margin-top:8px;font-size:13px;color:var(--ink-soft);background:#fff;border:1px solid var(--line);
+  border-radius:var(--r-sm);padding:8px 11px;white-space:pre-wrap;
+}
+.tx-note b{font-size:11px;color:var(--ink-dim);margin-right:4px}
+.tx-own{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.tx-seats-ctl{
+  display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);
+  border-radius:999px;padding:3px 6px;font-size:12px;font-weight:800;color:var(--ink-soft);background:#fff;
+}
+.tx-mini{
+  width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;
+  color:var(--acc-deep);font-weight:900;font-size:15px;line-height:1;cursor:pointer;
+}
+.tx-mini:hover{border-color:var(--acc);background:var(--acc-soft)}
+.tx-toggle{
+  border:1px solid var(--line);background:#fff;color:var(--ink-soft);
+  border-radius:999px;padding:6px 13px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;
+}
+.tx-toggle:hover{border-color:var(--acc);color:var(--acc-deep)}
+
+@media (min-width:600px){
+  .bd-list,.tx-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .tx-pp-val{font-size:16.5px}
+}
+
+/* ---------- 회원가입 수신 동의 체크박스 (saved.js) ---------- */
+.sb-form label.sb-optin{
+  display:flex;align-items:flex-start;gap:8px;font-size:12.3px;font-weight:600;color:#334155;
+  background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:9px 11px;line-height:1.5;cursor:pointer;
+}
+.sb-form label.sb-optin input[type="checkbox"]{
+  width:17px;height:17px;margin:1px 0 0;padding:0;flex:0 0 auto;accent-color:#0ea5e9;
+}
+
