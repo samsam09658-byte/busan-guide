@@ -24,6 +24,11 @@ window.SUPABASE_CONFIG = { url: "", anonKey: "" };
     '&timezone=Asia%2FSeoul&forecast_days=7';
   const FX_URL = 'https://open.er-api.com/v6/latest/JPY';
 
+  /* 円↔ウォン計算用の状態。通信できないときは目安の固定レートで計算します。 */
+  const FALLBACK_JPY_KRW = 9.5;   /* 1円あたりのウォン（目安） */
+  let fxRate = null;              /* KRW per 1 JPY */
+  let fxIsLive = false;
+
   const $ = (id) => document.getElementById(id);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -181,6 +186,10 @@ window.SUPABASE_CONFIG = { url: "", anonKey: "" };
     $('fx-10kjpy').textContent = `${num(per100 * 100, 0)}ウォン`;
     $('fx-50kkrw').textContent = `${num(50000 / krw, 0)}円`;
 
+    fxRate = krw;
+    fxIsLive = true;
+    renderConverter();
+
     const t = data.time_last_update_utc ? new Date(data.time_last_update_utc) : new Date();
     const md = `${t.getUTCMonth() + 1}/${t.getUTCDate()}`;
     const hm = `${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')}`;
@@ -192,9 +201,12 @@ window.SUPABASE_CONFIG = { url: "", anonKey: "" };
       renderFx(await getJSON(FX_URL));
     } catch (e) {
       if (attempt < 1) return setTimeout(() => loadFx(attempt + 1), 1800);
+      fxRate = FALLBACK_JPY_KRW;
+      fxIsLive = false;
       $('fx-100').textContent = '---';
-      $('fx-1').textContent = '為替レートを読み込めませんでした';
+      $('fx-1').textContent = '為替レートを読み込めませんでした（目安のレートで計算）';
       $('fx-updated').textContent = '接続エラー';
+      renderConverter();
     }
   }
 
@@ -229,7 +241,11 @@ window.SUPABASE_CONFIG = { url: "", anonKey: "" };
   }
 
   tabButtons.forEach((btn) => {
-    btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+    btn.addEventListener('click', () => {
+      applyFilter(btn.dataset.filter);
+      /* カテゴリを切り替えたら、指差しカードの場面タブも整合させる */
+      if (phraseCards.length) applyPhraseFilter(phraseTab);
+    });
   });
 
   /* ---------- search ---------- */
@@ -260,7 +276,7 @@ window.SUPABASE_CONFIG = { url: "", anonKey: "" };
 
   /* ---------- bottom nav highlight ---------- */
   const navLinks = [...document.querySelectorAll('.bottom-nav a')];
-  const watch = ['top', 'live', 'areas', 'deals', 'qna', 'contact']
+  const watch = ['top', 'live', 'areas', 'phrases', 'deals', 'qna', 'contact']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
@@ -584,8 +600,260 @@ window.SUPABASE_CONFIG = { url: "", anonKey: "" };
     });
   }
 
+  /* ---------- 両替かんたん計算 ---------- */
+  const calcIn = $('calc-in');
+  const calcOut = $('calc-out');
+  const calcRateEl = $('calc-rate');
+  const dirJpyBtn = $('dir-jpy');
+  const dirKrwBtn = $('dir-krw');
+  const chipsJpy = $('calc-chips-jpy');
+  const chipsKrw = $('calc-chips-krw');
+  const calcInLabel = $('calc-in-label');
+  const calcOutLabel = $('calc-out-label');
+  let calcDir = 'jpy2krw';
+
+  function calcNumber(str) {
+    const n = Number(String(str || '').replace(/[^0-9.]/g, ''));
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function calcUpdate() {
+    if (!calcIn || !calcOut) return;
+    const amount = calcNumber(calcIn.value);
+    if (!amount) {
+      calcOut.textContent = '—';
+      return;
+    }
+    const rate = fxRate || FALLBACK_JPY_KRW;
+    calcOut.textContent = calcDir === 'jpy2krw'
+      ? '₩ ' + num(Math.round(amount * rate))
+      : '¥ ' + num(Math.round(amount / rate));
+  }
+
+  function renderConverter() {
+    if (calcRateEl) {
+      const rate = fxRate || FALLBACK_JPY_KRW;
+      calcRateEl.textContent =
+        (fxIsLive ? '現在 ' : '目安 ') + '1円 = ' + rate.toFixed(2) + 'ウォン';
+    }
+    calcUpdate();
+  }
+
+  function setCalcDir(dir) {
+    calcDir = dir === 'krw2jpy' ? 'krw2jpy' : 'jpy2krw';
+    const isJpy = calcDir === 'jpy2krw';
+    if (dirJpyBtn) {
+      dirJpyBtn.classList.toggle('is-active', isJpy);
+      dirJpyBtn.setAttribute('aria-pressed', isJpy ? 'true' : 'false');
+    }
+    if (dirKrwBtn) {
+      dirKrwBtn.classList.toggle('is-active', !isJpy);
+      dirKrwBtn.setAttribute('aria-pressed', !isJpy ? 'true' : 'false');
+    }
+    if (chipsJpy) chipsJpy.hidden = !isJpy;
+    if (chipsKrw) chipsKrw.hidden = isJpy;
+    if (calcInLabel) calcInLabel.textContent = isJpy ? '日本円（¥）' : '韓国ウォン（₩）';
+    if (calcOutLabel) calcOutLabel.textContent = isJpy ? '韓国ウォン（₩）' : '日本円（¥）';
+    if (calcIn) {
+      calcIn.value = '';
+      calcIn.placeholder = isJpy ? '1000' : '10000';
+      calcIn.setAttribute('aria-label', (isJpy ? '日本円' : '韓国ウォン') + 'の金額');
+    }
+    calcUpdate();
+  }
+
+  if (calcIn) calcIn.addEventListener('input', calcUpdate);
+  if (dirJpyBtn) dirJpyBtn.addEventListener('click', () => setCalcDir('jpy2krw'));
+  if (dirKrwBtn) dirKrwBtn.addEventListener('click', () => setCalcDir('krw2jpy'));
+
+  const calcSwap = $('calc-swap');
+  if (calcSwap) {
+    calcSwap.addEventListener('click', () => {
+      const rate = fxRate || FALLBACK_JPY_KRW;
+      const amount = calcNumber(calcIn ? calcIn.value : '');
+      const converted = amount ? (calcDir === 'jpy2krw' ? amount * rate : amount / rate) : 0;
+      setCalcDir(calcDir === 'jpy2krw' ? 'krw2jpy' : 'jpy2krw');
+      if (converted && calcIn) {
+        calcIn.value = String(Math.round(converted));
+        calcUpdate();
+      }
+    });
+  }
+
+  [...document.querySelectorAll('.chip[data-calc]')].forEach((chip) => {
+    chip.addEventListener('click', () => {
+      if (!calcIn) return;
+      calcIn.value = chip.dataset.calc;
+      calcUpdate();
+    });
+  });
+
+  /* ---------- 指差し韓国語カード ---------- */
+  const phraseCards = [...document.querySelectorAll('.phrase[data-pcat]')];
+  const phraseTabs = [...document.querySelectorAll('.chip[data-ptab]')];
+  const showModal = $('show-modal');
+  const showKr = $('show-kr');
+  const showJp = $('show-jp');
+  const showCloseBtn = $('show-close');
+  let phraseTab = 'all';
+  let showFocus = null;
+
+  function applyPhraseFilter(tab) {
+    phraseTab = tab || 'all';
+    phraseTabs.forEach((c) => {
+      const on = c.dataset.ptab === phraseTab;
+      c.classList.toggle('is-active', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const pageOk = currentFilter === 'all' || currentFilter === 'tips';
+    phraseCards.forEach((card) => {
+      const match = phraseTab === 'all' || card.dataset.pcat === phraseTab;
+      card.hidden = !(match && pageOk);
+    });
+  }
+
+  function showPhrase(kr, jp) {
+    if (!showModal) return;
+    showFocus = document.activeElement;
+    const text = String(kr || '');
+    if (showKr) {
+      showKr.textContent = text;
+      showKr.style.fontSize =
+        text.length > 26 ? 'clamp(24px,6.4vw,38px)'
+        : text.length > 16 ? 'clamp(30px,8.2vw,50px)'
+        : 'clamp(36px,10.4vw,62px)';
+    }
+    if (showJp) showJp.textContent = String(jp || '');
+    showModal.hidden = false;
+    document.body.classList.add('show-open');
+    if (showCloseBtn) showCloseBtn.focus();
+  }
+
+  function hidePhrase() {
+    if (!showModal || showModal.hidden) return;
+    showModal.hidden = true;
+    document.body.classList.remove('show-open');
+    if (showFocus && typeof showFocus.focus === 'function') showFocus.focus();
+  }
+
+  if (showCloseBtn) showCloseBtn.addEventListener('click', hidePhrase);
+  if (showModal) {
+    showModal.addEventListener('click', (ev) => {
+      if (ev.target === showModal) hidePhrase();
+    });
+  }
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') hidePhrase();
+  });
+
+  function legacyCopy(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => legacyCopy(text));
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  document.addEventListener('click', (ev) => {
+    const target = ev.target;
+    if (!target || typeof target.closest !== 'function') return;
+
+    const bigBtn = target.closest('.js-big');
+    if (bigBtn) {
+      const card = bigBtn.closest('.phrase');
+      const kr = card ? card.querySelector('.phrase-kr') : null;
+      const jp = card ? card.querySelector('.phrase-jp') : null;
+      showPhrase(kr ? kr.textContent.trim() : '', jp ? jp.textContent.trim() : '');
+      return;
+    }
+
+    const copyBtn = target.closest('.js-copy');
+    if (copyBtn) {
+      const card = copyBtn.closest('.phrase');
+      const kr = card ? card.querySelector('.phrase-kr') : null;
+      const original = 'コピー';
+      copyToClipboard(kr ? kr.textContent.trim() : '').then((ok) => {
+        copyBtn.textContent = ok ? 'コピーしました' : 'コピーできません';
+        setTimeout(() => { copyBtn.textContent = original; }, 1600);
+      });
+    }
+  });
+
+  phraseTabs.forEach((chip) => {
+    chip.addEventListener('click', () => applyPhraseFilter(chip.dataset.ptab));
+  });
+
+  /* ホテル名・住所を大きく見せる（この端末にだけ保存） */
+  const ADDR_KEY = 'busan_addr_v1';
+  const addrInput = $('addr-input');
+  if (addrInput) {
+    try {
+      const saved = localStorage.getItem(ADDR_KEY);
+      if (saved) addrInput.value = saved;
+    } catch (e) {}
+    addrInput.addEventListener('input', () => {
+      try { localStorage.setItem(ADDR_KEY, addrInput.value.slice(0, 120)); } catch (e) {}
+    });
+  }
+  const addrShowBtn = $('addr-show');
+  if (addrShowBtn) {
+    addrShowBtn.addEventListener('click', () => {
+      const value = addrInput ? addrInput.value.trim() : '';
+      if (!value) {
+        if (addrInput) addrInput.focus();
+        return;
+      }
+      showPhrase(value, 'この住所まで行ってください（運転手の方に見せてください）');
+    });
+  }
+
+  /* ---------- 共有 ---------- */
+  const shareBtn = $('share-page');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', async () => {
+      const data = {
+        title: '釜山リアルガイド｜地元目線の釜山旅行ガイド',
+        text: '釜山の天気・両替計算・指差し韓国語カードが1ページに。',
+        url: location.href.split('#')[0]
+      };
+      const original = shareBtn.innerHTML;
+      if (navigator.share) {
+        try {
+          await navigator.share(data);
+          return;
+        } catch (e) {
+          /* 共有をキャンセルした場合もコピーには進みません */
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+      const ok = await copyToClipboard(data.url);
+      shareBtn.textContent = ok ? 'URLをコピーしました' : 'このページのURLをコピーできませんでした';
+      setTimeout(() => { shareBtn.innerHTML = original; }, 2000);
+    });
+  }
+
   /* ---------- boot ---------- */
   loadWeather();
   loadFx();
   initQna();
+  setCalcDir('jpy2krw');
+  renderConverter();
+  applyPhraseFilter('all');
 })();
