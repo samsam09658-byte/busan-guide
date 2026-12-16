@@ -569,9 +569,14 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
+  /* app.js は defer の後続スクリプトなので、DOMContentLoaded まで待って設定を読む */
+  let booted = false;
+  const start = () => { if (booted) return; booted = true; boot(); };
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+    setTimeout(start, 1200);
   } else {
-    boot();
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+    setTimeout(start, 1200);
   }
 })();
