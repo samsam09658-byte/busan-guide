@@ -645,6 +645,9 @@ body.show-open{overflow:hidden}
 .stay .stay-pick{margin-top:8px;font-size:11.5px;font-weight:800;color:var(--sea-deep)}
 .stay .btn{margin-top:auto}
 .stay .btn.full{margin-top:12px}
+.stay .btn + .btn{margin-top:8px}
+.fare-head{margin-top:16px;font-size:12.5px;font-weight:900;color:var(--sea-deep);line-height:1.5}
+.fare-row dd small{display:block;margin-top:2px;font-size:10.5px;font-weight:700;color:var(--ink-dim);letter-spacing:0}
 
 /* ---------- responsive for new blocks ---------- */
 @media (min-width:600px){
@@ -679,5 +682,5 @@ body.show-open{overflow:hidden}
 .share-btn:focus-visible{outline:2px solid var(--sea-deep);outline-offset:2px}
 
 /* 追加セクションのジャンプ位置を固定ヘッダーの下に出す */
-#money,#phrases,#stay{scroll-margin-top:118px}
-@media (min-width:860px){#money,#phrases,#stay{scroll-margin-top:96px}}
+#money,#phrases,#stay,#taxi,#transport{scroll-margin-top:118px}
+@media (min-width:860px){#money,#phrases,#stay,#taxi,#transport{scroll-margin-top:96px}}
