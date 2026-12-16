@@ -10,10 +10,14 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
   const CFG = window.SAVED_CONFIG || {};
   const SITE = CFG.site || 'busan';
   const LANG = CFG.lang === 'ko' ? 'ko' : 'ja';
-  const SB = window.SUPABASE_CONFIG || {};
-  const SB_URL = typeof SB.url === 'string' ? SB.url.trim() : '';
-  const SB_KEY = typeof SB.anonKey === 'string' ? SB.anonKey.trim() : '';
-  const READY = /^https?:\/\//.test(SB_URL) && SB_KEY.length > 20;
+  /* app.js が window.SUPABASE_CONFIG を入れた後に読む（下の boot で再取得） */
+  const readCfg = () => {
+    const sb = window.SUPABASE_CONFIG || {};
+    const url = typeof sb.url === 'string' ? sb.url.trim() : '';
+    const key = typeof sb.anonKey === 'string' ? sb.anonKey.trim() : '';
+    return { url, key, ready: /^https?:\/\//.test(url) && key.length > 20 };
+  };
+  let CFG_KEY = '';
 
   const T = {
     ja: {
@@ -528,7 +532,9 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
   async function boot() {
     buildUI();
     decorateCards();
-    if (!READY) {
+    const cfg = readCfg();
+    CFG_KEY = cfg.key;
+    if (!cfg.ready) {
       const b = $('#sb-auth-btn .sb-btn-label');
       if (b) b.textContent = T.login;
       say(T.preparing);
@@ -544,7 +550,7 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
         client = window.__SB_CLIENT;
       } else {
         const mod = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-        client = mod.createClient(SB_URL, SB_KEY);
+        client = mod.createClient(cfg.url, cfg.key);
         window.__SB_CLIENT = client;
       }
       const { data } = await client.auth.getSession();
