@@ -254,6 +254,7 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
   function decorateCards() {
     const cards = [...document.querySelectorAll('main .card, main .pr-card, main [data-cat].card')];
     cards.forEach((card) => {
+      if (card.hasAttribute('data-no-star')) return;
       if (card.querySelector('.sb-star')) return;
       const titleEl = card.querySelector('h3, h2, .card-title, strong');
       const title = (titleEl ? titleEl.textContent : card.textContent).trim().replace(/\s+/g, ' ').slice(0, 120);
@@ -276,6 +277,15 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
       card.classList.add('has-sb-star');
       card.appendChild(btn);
     });
+  }
+
+  /* 저장 목록을 페이지의 다른 기능(지도·마이코스)에 알립니다. 읽기 전용 사본입니다. */
+  function emitItems() {
+    var payload = { items: items.slice(), loggedIn: !!user };
+    window.__SB_SAVED = payload;   /* 늦게 읽는 스크립트(지도·마이코스)용 사본 */
+    try {
+      document.dispatchEvent(new CustomEvent('sb:items', { detail: payload }));
+    } catch (e) { /* CustomEvent 미지원 브라우저는 무시 */ }
   }
 
   function paintStars() {
@@ -371,6 +381,7 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
     paintStars();
     paintList();
     paintAuth();
+    emitItems();
   }
 
   async function toggleSave(btn) {
@@ -397,6 +408,7 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
       paintStars();
       paintList();
       paintAuth();
+      emitItems();
     } catch (e) {
       say(T.notReady);
     }
@@ -412,6 +424,7 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
       paintStars();
       paintList();
       paintAuth();
+      emitItems();
     } catch (e) {
       say(T.notReady);
     }
@@ -521,6 +534,7 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
       paintAuth();
       paintStars();
       paintList();
+      emitItems();
       say('');
       closeModal();
     });
@@ -594,6 +608,7 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
       if (b) b.textContent = T.login;
       say(T.preparing);
       paintAuth();
+      emitItems();
       return;
     }
     try {

@@ -40,7 +40,10 @@
 <meta name="twitter:title" content="釜山真實指南｜在地視角的釜山自由行指南">
 <meta name="twitter:description" content="4 個分區的走法＋天氣・台幣↔韓元換算・韓語指指卡・通行證・機場交通。">
 <meta name="twitter:image" content="https://samsam09658-byte.github.io/busan-guide/assets/og.png">
-<link rel="stylesheet" href="../assets/style.css?v=20261217a">
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="dns-prefetch" href="https://tile.openstreetmap.org">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="../assets/style.css?v=20261217b">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -179,6 +182,7 @@
       <a class="tab tab--jump" href="#qna"><span aria-hidden="true">💬</span> Q&amp;A</a>
       <a class="tab tab--jump" href="#community"><span aria-hidden="true">🗣️</span> 心得交流</a>
       <a class="tab tab--jump" href="#taxi-share"><span aria-hidden="true">🚕</span> 共乘揪團</a>
+      <a class="tab tab--jump" href="#myroute"><span aria-hidden="true">★</span> 我的行程</a>
     </div>
   </div>
 </header>
@@ -411,9 +415,46 @@
     <div class="wrap">
       <div class="section-head">
         <div>
-          <h2>分區・釜山怎麼玩<small>4 AREAS</small></h2>
+          <h2>分區・釜山怎麼玩<small>4 區 ＋ 地圖</small></h2>
         </div>
         <p class="section-note">基本靠捷運＋公車。計程車用「Kakao T」叫車很方便。費用與營業時間請在出發前於當地確認。</p>
+      </div>
+
+      <!-- QUICK COURSE（依時間與旅遊風格選擇） -->
+      <div class="quick-course">
+        <div class="quick-head">
+          <p class="quick-q"><span aria-hidden="true">⏱️</span> 現在有幾個小時？</p>
+          <p class="quick-sub">選一個條件，下方行程就會立刻切換。</p>
+        </div>
+        <div class="quick-chips" role="group" aria-label="時間與旅遊風格">
+          <button class="chip is-active" type="button" data-course="2h" aria-pressed="true">2小時</button>
+          <button class="chip" type="button" data-course="half" aria-pressed="false">半日</button>
+          <button class="chip" type="button" data-course="full" aria-pressed="false">一整天</button>
+          <button class="chip" type="button" data-course="rain" aria-pressed="false">雨天</button>
+          <button class="chip" type="button" data-course="first" aria-pressed="false">初訪必去</button>
+        </div>
+        <div class="card course-panel" id="course-panel" aria-live="polite">
+          <p class="course-loading">正在載入行程…</p>
+        </div>
+      </div>
+
+      <!-- EXPLORER MAP（Leaflet + OpenStreetMap） -->
+      <div class="card map-card" id="explorer" data-cat="area" data-no-star>
+        <div class="map-head">
+          <div>
+            <span class="badge fill">EXPLORER MAP</span>
+            <h3>🗺️ 釜山探索地圖</h3>
+            <p class="map-lead">點一下圖示就會出現照片和一句介紹。按「＋加入行程」就能加到下方的<b>我的行程</b>。🎟️ 的圖示是提供 10% 優惠的店家，也可以用分類篩選。</p>
+          </div>
+        </div>
+        <div class="map-chips" role="group" aria-label="地圖分類">
+          <button class="chip is-active" type="button" data-mcat="all" aria-pressed="true">全部</button>
+          <button class="chip" type="button" data-mcat="food" aria-pressed="false">🍽️ 美食・咖啡</button>
+          <button class="chip" type="button" data-mcat="sight" aria-pressed="false">🌃 觀光・夜景</button>
+          <button class="chip" type="button" data-mcat="coupon" aria-pressed="false">🎟️ 10% 優惠</button>
+        </div>
+        <div class="busan-map" id="busan-map" role="application" aria-label="釜山互動地圖"></div>
+        <p class="map-note">地圖資料：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors ／ 顯示：Leaflet。票價與營業時間請於出發前確認。</p>
       </div>
 
       <div class="card-grid">
@@ -696,6 +737,40 @@
           <p class="coupon-foot"><span>給看到 BUSAN REAL GUIDE・釜山真實指南 的你</span><span>PR</span></p>
         </div>
       </aside>
+    </div>
+  </section>
+
+  <!-- MY ROUTE -->
+  <section class="section myroute-section" id="myroute">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>★ 我的釜山行程<small>MY BUSAN ROUTE</small></h2>
+        </div>
+        <p class="section-note">把收藏的地點，以及在地圖按「＋加入行程」的地點，依遊覽順序排好後分享。收藏箱的內容不會被更動。</p>
+      </div>
+      <div class="card myroute-card" data-no-star>
+        <div class="myroute-head">
+          <span class="badge fill">MY ROUTE</span>
+          <span class="dim" id="route-count">0 個地點</span>
+        </div>
+        <p class="myroute-lead">按 ☆ 收藏的地點，或從地圖圖示加入的地點，都會排在這裡。用 ↑↓ 調整順序，就能直接貼到 KakaoTalk・LINE。</p>
+        <ol class="route-list" id="route-list"></ol>
+        <p class="route-empty" id="route-empty">還沒有地點。可以從地圖圖示或下方按鈕加入。</p>
+        <div class="route-suggest" role="group" aria-label="常加入的地點">
+          <button class="chip" type="button" data-add-place="haeundae">＋ 海雲臺海水浴場</button>
+          <button class="chip" type="button" data-add-place="smida">＋ Atelier SMIDA</button>
+          <button class="chip" type="button" data-add-place="gwangalli">＋ 廣安里</button>
+          <button class="chip" type="button" data-add-place="gamcheon">＋ 甘川文化村</button>
+        </div>
+        <div class="route-actions">
+          <button class="btn primary" type="button" id="route-copy">📋 複製成文字</button>
+          <a class="btn ghost" id="route-dir" href="#explorer">🗺️ 用 Google 地圖開啟</a>
+          <button class="btn ghost" type="button" id="route-share">🔗 分享</button>
+        </div>
+        <p class="route-note" id="route-msg" role="status" aria-live="polite"></p>
+        <p class="fine">複製的文字可以直接貼到 KakaoTalk・LINE。排序與加入的地點會存在這台裝置，收藏箱的內容不會改變。</p>
+      </div>
     </div>
   </section>
 
@@ -1566,8 +1641,11 @@
 </div>
 
 <script>window.SAVED_CONFIG = { site: 'busan', lang: 'zh-TW' };</script>
-<script src="../assets/saved.js?v=20261216f" defer></script>
+<script>window.EXPLORE_CONFIG = { lang: 'zh-TW', assets: '../assets/', site: 'busan' };</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="../assets/saved.js?v=20261217b" defer></script>
 <script src="../assets/app.js?v=20261216c" defer></script>
 <script src="../assets/community.js?v=20261216b" defer></script>
+<script src="../assets/explore.js?v=20261217b" defer></script>
 </body>
 </html>

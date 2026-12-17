@@ -1059,3 +1059,173 @@ body.sb-lock{overflow:hidden}
   .coupon-stub-lab{writing-mode:vertical-rl;letter-spacing:.32em}
   .coupon-main{border-top:0;border-left:3px dashed var(--line-2);padding:26px 32px}
 }
+
+/* ===== 2026-12-17: 探索マップ / クイックコース / マイ釜山コース ===== */
+
+/* --- クイックコース --- */
+.quick-course{margin-bottom:clamp(16px,3.4vw,26px)}
+.quick-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:10px}
+.quick-q{margin:0;font-size:clamp(15px,3.8vw,18px);font-weight:900;color:var(--ink);letter-spacing:-.01em}
+.quick-sub{margin:0;font-size:12.5px;color:var(--ink-dim);line-height:1.7}
+.quick-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none;-ms-overflow-style:none}
+.quick-chips::-webkit-scrollbar{display:none}
+.quick-chips .chip{flex:0 0 auto}
+
+.course-panel{padding:clamp(16px,3.8vw,24px);background:linear-gradient(160deg,#fff,#f4fbff);border-color:var(--line-2)}
+.course-panel:hover{transform:none;box-shadow:var(--shadow)}
+.course-loading{margin:0;font-size:13px;color:var(--ink-dim)}
+.course-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 14px}
+.course-title-wrap{min-width:0}
+.course-eyebrow{margin:0 0 3px;font-size:10px;font-weight:900;letter-spacing:.18em;color:var(--sea)}
+.course-panel h3{font-size:clamp(17px,4.2vw,21px);font-weight:900;letter-spacing:-.02em}
+.course-meta{font-size:11.8px;font-weight:800;color:var(--sea-deep);background:var(--sea-soft);border-radius:999px;padding:6px 12px;white-space:nowrap;line-height:1.4}
+.course-lead{margin:9px 0 0;font-size:13.4px;color:var(--ink-soft);line-height:1.85}
+.course-steps{margin:14px 0 0;display:grid;gap:0}
+.course-step{display:grid;grid-template-columns:58px 26px minmax(0,1fr);gap:6px 10px;padding:12px 0;border-top:1px dashed var(--line);align-items:start}
+.course-step:first-child{border-top:0;padding-top:4px}
+.cs-time{font-size:12px;font-weight:900;color:var(--sea);font-variant-numeric:tabular-nums;padding-top:3px;line-height:1.5}
+.cs-dot{width:26px;height:26px;border-radius:50%;background:var(--foam);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;line-height:1}
+.cs-body{display:grid;gap:1px;min-width:0}
+.cs-name{font-size:14px;font-weight:900;color:var(--ink);line-height:1.45}
+.cs-area{font-size:10.6px;font-weight:700;color:var(--ink-dim);letter-spacing:.02em}
+.cs-note{font-size:12.8px;color:var(--ink-soft);line-height:1.75;margin-top:2px}
+.cs-link{grid-column:3;justify-self:start;font-size:11.4px;font-weight:800;color:var(--sea-deep);text-decoration:underline;margin-top:4px}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+
+/* --- 探索マップ --- */
+.map-card{padding:0;overflow:hidden;margin-bottom:clamp(16px,3.4vw,26px)}
+.map-card:hover{transform:none;box-shadow:var(--shadow)}
+.map-head{padding:clamp(16px,3.8vw,22px) clamp(16px,3.8vw,24px) 0}
+.map-head h3{font-size:clamp(17px,4.2vw,21px);margin-top:9px;letter-spacing:-.02em}
+.map-lead{margin:6px 0 0;font-size:13px;color:var(--ink-soft);line-height:1.8}
+.map-chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px clamp(16px,3.8vw,24px) 0}
+.busan-map{height:clamp(320px,54vw,470px);margin-top:12px;background:var(--sky-2);position:relative;z-index:0;isolation:isolate}
+.map-note{padding:10px clamp(16px,3.8vw,24px) 14px;margin:0;font-size:10.8px;color:var(--ink-dim);line-height:1.75}
+.map-note a{text-decoration:underline}
+
+.pin-wrap{background:none;border:0}
+.map-pin{
+  position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;
+  border:2px solid #fff;box-shadow:0 4px 12px rgba(12,50,75,.32);color:#fff;font-size:15px;line-height:1;
+  transition:transform .14s ease;
+}
+.map-pin .pin-ico{font-style:normal;line-height:1;transform:translateY(.5px)}
+.pin-food{background:linear-gradient(135deg,#ffb26b,#e8863c)}
+.pin-sight{background:linear-gradient(135deg,#39a6dd,#1a7cb6)}
+.pin-move{background:linear-gradient(135deg,#9fb6c2,#7e9aa8)}
+.pin-coupon{background:linear-gradient(135deg,#ff8fa3,#d6336c);box-shadow:0 4px 14px rgba(214,51,108,.4)}
+.pin-coupon::after{
+  content:"";position:absolute;inset:-5px;border-radius:50%;
+  border:2px solid rgba(214,51,108,.34);animation:pinPulse 2.4s ease infinite;
+}
+.pin-badge{
+  position:absolute;top:-9px;right:-14px;background:#ffd35c;color:#5a3c00;
+  font-size:8.5px;font-weight:900;letter-spacing:0;line-height:1.5;padding:1px 5px;border-radius:999px;
+  border:1.5px solid #fff;box-shadow:0 2px 6px rgba(90,60,0,.2);white-space:nowrap;
+}
+@keyframes pinPulse{0%{transform:scale(.9);opacity:.9}70%{transform:scale(1.18);opacity:0}100%{opacity:0}}
+.leaflet-marker-icon:hover .map-pin{transform:scale(1.1)}
+@media (prefers-reduced-motion:reduce){.pin-coupon::after{animation:none}}
+
+.map-tip{
+  background:rgba(12,44,64,.92)!important;color:#fff!important;border:0!important;
+  border-radius:999px!important;padding:3px 10px!important;font-size:11px!important;font-weight:800!important;
+  box-shadow:0 4px 12px rgba(12,50,75,.3)!important;
+}
+.map-tip::before{border-top-color:rgba(12,44,64,.92)!important}
+
+.leaflet-container{font-family:inherit;background:var(--sky-2)}
+.leaflet-popup-content-wrapper{border-radius:18px;padding:0;overflow:hidden;box-shadow:0 18px 44px rgba(12,50,75,.28)}
+.leaflet-popup-content{margin:0!important;width:240px!important;line-height:1.6}
+.leaflet-popup-tip{box-shadow:0 6px 16px rgba(12,50,75,.16)}
+.leaflet-popup-close-button{
+  width:26px!important;height:26px!important;top:7px!important;right:7px!important;
+  font-size:17px!important;line-height:1!important;color:#fff!important;
+  background:rgba(6,30,44,.45)!important;border-radius:50%!important;
+  display:grid!important;place-items:center;padding:0!important;text-decoration:none
+}
+.leaflet-popup-close-button:hover{background:rgba(6,30,44,.7)!important;color:#fff!important}
+.leaflet-control-zoom a{border-radius:9px!important}
+.map-pop-img{width:100%;height:116px;object-fit:cover;display:block}
+.map-pop-body{padding:10px 12px 12px}
+.map-pop-area{margin:0;font-size:9.8px;font-weight:900;letter-spacing:.08em;color:var(--sea)}
+.map-pop-name{display:block;margin:2px 0 4px;font-size:14.5px;font-weight:900;color:var(--ink);line-height:1.35}
+.map-pop-one{margin:0;font-size:12px;color:var(--ink-soft);line-height:1.65}
+.map-pop-act{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.mini-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:3px;
+  border:1px solid var(--line-2);background:#fff;color:var(--sea-deep);
+  border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;line-height:1.35;
+  font-family:inherit;transition:background .14s ease,border-color .14s ease;
+}
+.mini-btn:hover{background:var(--foam);border-color:var(--sea)}
+.mini-btn.primary{background:var(--sea);border-color:var(--sea);color:#fff}
+.mini-btn.primary:hover{background:var(--sea-deep)}
+.mini-btn.is-in{background:#eef7ff;border-style:dashed;border-color:var(--line-2);color:var(--ink-dim)}
+
+/* Leaflet が読めないときの一覧 */
+.busan-map.is-fallback{height:auto;padding:0 0 4px;background:transparent}
+.map-fallback{padding:0}
+.map-fallback-note{margin:0 0 10px;padding:10px 13px;border:1px dashed var(--line-2);border-radius:var(--r-sm);background:#fff;font-size:12.4px;color:var(--ink-soft);line-height:1.7}
+.map-fallback ul{display:grid;gap:2px;padding:0 clamp(16px,3.8vw,24px)}
+.map-fallback li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 0;border-top:1px dashed var(--line)}
+.map-fallback li:first-child{border-top:0}
+.mf-ico{font-size:14px;text-align:center}
+.map-fallback li>a:first-of-type{display:grid;min-width:0}
+.map-fallback li b{font-size:13.2px;font-weight:900;color:var(--ink);line-height:1.4}
+.map-fallback li span{font-size:10.6px;color:var(--ink-dim);font-weight:700}
+.mf-map{font-size:10.8px;font-weight:800;color:var(--sea-deep);text-decoration:underline;white-space:nowrap}
+
+/* --- マイ釜山コース --- */
+.myroute-section{background:linear-gradient(180deg,rgba(255,240,224,0),rgba(255,243,229,.7) 38%,rgba(255,243,229,0) 100%)}
+.myroute-card{padding:clamp(16px,3.8vw,24px);border-color:#ffe0bd}
+.myroute-card:hover{transform:none;box-shadow:var(--shadow)}
+.myroute-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.myroute-lead{margin:2px 0 0;font-size:12.6px;color:var(--ink-dim);line-height:1.8}
+.route-list{display:grid;gap:8px;margin-top:12px}
+.route-item{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.route-no{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sea);color:#fff;font-size:12px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.route-body{display:grid;gap:1px;min-width:0}
+.route-body b{font-size:13.6px;font-weight:900;line-height:1.45;color:var(--ink)}
+.route-area{font-size:10.6px;color:var(--ink-dim);font-weight:700}
+.route-memo{justify-self:start;margin-top:2px;font-size:11.4px;color:var(--ink-soft);background:var(--foam);border-radius:8px;padding:1px 7px;line-height:1.7}
+.route-map{justify-self:start;margin-top:2px;font-size:10.8px;font-weight:800;color:var(--sea-deep);text-decoration:underline;word-break:break-all}
+.route-ctl{display:flex;gap:4px}
+.route-ctl button{
+  width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;
+  color:var(--ink-soft);font-family:inherit;font-size:14px;font-weight:900;line-height:1;cursor:pointer;padding:0;
+  display:grid;place-items:center;transition:border-color .14s ease,color .14s ease,background .14s ease;
+}
+.route-ctl button:hover{border-color:var(--sea);color:var(--sea-deep);background:var(--foam)}
+.route-ctl button:focus-visible{outline:2px solid var(--sea-deep);outline-offset:2px}
+.route-empty{margin-top:10px;padding:14px;border:1px dashed var(--line-2);border-radius:var(--r-sm);background:#fff;font-size:12.6px;color:var(--ink-dim);text-align:center;line-height:1.7}
+.route-suggest{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.route-suggest .chip{font-size:11.8px;padding:6px 12px}
+.route-suggest .chip.is-in{background:#eef7ff;border-style:dashed;color:var(--ink-dim);box-shadow:none}
+.route-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.route-actions .btn[disabled],.route-actions .btn.is-off{opacity:.45;pointer-events:none;box-shadow:none;transform:none}
+.route-note{margin:10px 0 0;font-size:12px;color:var(--sea-deep);font-weight:800;min-height:0}
+.route-note:empty{display:none}
+
+/* トースト */
+.explore-toast{
+  position:fixed;left:50%;bottom:calc(var(--nav-h) + 20px);
+  transform:translate(-50%,10px);max-width:min(88vw,420px);text-align:center;
+  background:rgba(12,44,64,.95);color:#fff;font-size:12.8px;font-weight:800;line-height:1.55;
+  padding:10px 18px;border-radius:999px;box-shadow:var(--shadow-lg);
+  opacity:0;transition:opacity .22s ease,transform .22s ease;z-index:9500;pointer-events:none;
+}
+.explore-toast.is-on{opacity:1;transform:translate(-50%,0)}
+
+@media (min-width:860px){
+  .course-step{grid-template-columns:64px 28px minmax(0,1fr)}
+  .cs-time{font-size:12.5px}
+  .course-actions .btn{font-size:13px}
+}
+@media (max-width:400px){
+  .route-item{grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto auto;gap:6px 8px}
+  .route-ctl{grid-column:2;justify-self:end}
+  .route-ctl button{width:40px;height:36px}
+  .course-step{grid-template-columns:52px 24px minmax(0,1fr);gap:6px 8px}
+  .cs-time{font-size:11.4px}
+}

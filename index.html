@@ -40,7 +40,10 @@
 <meta name="twitter:title" content="釜山リアルガイド｜地元目線の釜山旅行ガイド">
 <meta name="twitter:description" content="4エリアの歩き方＋天気・円↔ウォン両替計算・指差し韓国語カード・パス・空港アクセス。">
 <meta name="twitter:image" content="https://samsam09658-byte.github.io/busan-guide/assets/og.png">
-<link rel="stylesheet" href="assets/style.css?v=20261217a">
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="dns-prefetch" href="https://tile.openstreetmap.org">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="assets/style.css?v=20261217b">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -179,6 +182,7 @@
       <a class="tab tab--jump" href="#qna"><span aria-hidden="true">💬</span> Q&amp;A</a>
       <a class="tab tab--jump" href="#community"><span aria-hidden="true">🗣️</span> クチコミ</a>
       <a class="tab tab--jump" href="#taxi-share"><span aria-hidden="true">🚕</span> 相乗り</a>
+      <a class="tab tab--jump" href="#myroute"><span aria-hidden="true">★</span> マイコース</a>
     </div>
   </div>
 </header>
@@ -411,9 +415,46 @@
     <div class="wrap">
       <div class="section-head">
         <div>
-          <h2>エリア別・釜山の歩き方<small>4 AREAS</small></h2>
+          <h2>エリア別・釜山の歩き方<small>4 AREAS ＋ MAP</small></h2>
         </div>
         <p class="section-note">地下鉄＋バスが基本。タクシーは「Kakao T（カカオT）」アプリが便利です。料金・営業時間は訪問前に現地で確認を。</p>
+      </div>
+
+      <!-- QUICK COURSE（時間と旅スタイルで選ぶ） -->
+      <div class="quick-course">
+        <div class="quick-head">
+          <p class="quick-q"><span aria-hidden="true">⏱️</span> いま、何時間ありますか？</p>
+          <p class="quick-sub">選ぶと、その条件に合う動線に切り替わります。</p>
+        </div>
+        <div class="quick-chips" role="group" aria-label="時間と旅スタイル">
+          <button class="chip is-active" type="button" data-course="2h" aria-pressed="true">2時間</button>
+          <button class="chip" type="button" data-course="half" aria-pressed="false">半日</button>
+          <button class="chip" type="button" data-course="full" aria-pressed="false">一日</button>
+          <button class="chip" type="button" data-course="rain" aria-pressed="false">雨の日</button>
+          <button class="chip" type="button" data-course="first" aria-pressed="false">初訪問必須</button>
+        </div>
+        <div class="card course-panel" id="course-panel" aria-live="polite">
+          <p class="course-loading">コースを読み込んでいます…</p>
+        </div>
+      </div>
+
+      <!-- EXPLORER MAP（Leaflet + OpenStreetMap） -->
+      <div class="card map-card" id="explorer" data-cat="area" data-no-star>
+        <div class="map-head">
+          <div>
+            <span class="badge fill">EXPLORER MAP</span>
+            <h3>🗺️ 釜山 探索マップ</h3>
+            <p class="map-lead">ピンを押すと写真とひとことが出ます。「＋コース」で下の<b>マイ釜山コース</b>に足せます。🎟️ のピンは10%クーポンのお店。カテゴリで絞り込めます。</p>
+          </div>
+        </div>
+        <div class="map-chips" role="group" aria-label="地図のカテゴリ">
+          <button class="chip is-active" type="button" data-mcat="all" aria-pressed="true">すべて</button>
+          <button class="chip" type="button" data-mcat="food" aria-pressed="false">🍽️ グルメ・カフェ</button>
+          <button class="chip" type="button" data-mcat="sight" aria-pressed="false">🌃 観光・夜景</button>
+          <button class="chip" type="button" data-mcat="coupon" aria-pressed="false">🎟️ 10%クーポン</button>
+        </div>
+        <div class="busan-map" id="busan-map" role="application" aria-label="釜山のインタラクティブ地図"></div>
+        <p class="map-note">地図データ：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors ／ 表示：Leaflet。料金・営業時間は訪問前に現地でご確認ください。</p>
       </div>
 
       <div class="card-grid">
@@ -696,6 +737,40 @@
           <p class="coupon-foot"><span>BUSAN REAL GUIDE ・ 釜山リアルガイド を見た方へ</span><span>PR</span></p>
         </div>
       </aside>
+    </div>
+  </section>
+
+  <!-- MY ROUTE -->
+  <section class="section myroute-section" id="myroute">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>★ マイ釜山コース<small>MY BUSAN ROUTE</small></h2>
+        </div>
+        <p class="section-note">保存した場所と、地図で「＋コース」を押した場所を、回る順に並べて共有できます。保存箱の中身はそのまま残ります。</p>
+      </div>
+      <div class="card myroute-card" data-no-star>
+        <div class="myroute-head">
+          <span class="badge fill">MY ROUTE</span>
+          <span class="dim" id="route-count">0か所</span>
+        </div>
+        <p class="myroute-lead">☆を押して保存した場所、または地図のピンから足した場所がここに並びます。↑↓で順番を入れ替えて、そのまま KakaoTalk・LINE に貼れます。</p>
+        <ol class="route-list" id="route-list"></ol>
+        <p class="route-empty" id="route-empty">まだ場所がありません。地図のピン、または下のボタンから追加できます。</p>
+        <div class="route-suggest" role="group" aria-label="よく入れる場所">
+          <button class="chip" type="button" data-add-place="haeundae">＋ 海雲台ビーチ</button>
+          <button class="chip" type="button" data-add-place="smida">＋ アトリエ・スミダ</button>
+          <button class="chip" type="button" data-add-place="gwangalli">＋ 広安里</button>
+          <button class="chip" type="button" data-add-place="gamcheon">＋ 甘川文化村</button>
+        </div>
+        <div class="route-actions">
+          <button class="btn primary" type="button" id="route-copy">📋 テキストでコピー</button>
+          <a class="btn ghost" id="route-dir" href="#explorer">🗺️ Googleマップで開く</a>
+          <button class="btn ghost" type="button" id="route-share">🔗 共有する</button>
+        </div>
+        <p class="route-note" id="route-msg" role="status" aria-live="polite"></p>
+        <p class="fine">コピーしたテキストは KakaoTalk・LINE にそのまま貼れます。並び順と追加した場所はこの端末に保存され、保存箱の内容は変わりません。</p>
+      </div>
     </div>
   </section>
 
@@ -1564,8 +1639,11 @@
   </div>
 </div>
 
-<script src="assets/saved.js?v=20261216f" defer></script>
+<script>window.EXPLORE_CONFIG = { lang: 'ja', assets: 'assets/', site: 'busan' };</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="assets/saved.js?v=20261217b" defer></script>
 <script src="assets/app.js?v=20261216c" defer></script>
 <script src="assets/community.js?v=20261216b" defer></script>
+<script src="assets/explore.js?v=20261217b" defer></script>
 </body>
 </html>
