@@ -1037,3 +1037,25 @@ body.sb-lock{overflow:hidden}
   .hero h1{margin-bottom:16px}
   .hero-actions{gap:12px}
 }
+
+/* --- 店舗クーポンバナー（PICK UP SPOT） --- */
+.coupon-banner{margin-top:14px;display:grid;grid-template-columns:1fr;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
+.coupon-stub{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;background:linear-gradient(160deg,var(--sea-mid),var(--sea-deep));color:#fff}
+.coupon-stub-lab{font-size:11.5px;font-weight:900;letter-spacing:.28em}
+.coupon-stub img{width:34px;height:34px;border-radius:9px}
+.coupon-main{padding:clamp(18px,4vw,28px);border-top:3px dashed var(--line-2)}
+.coupon-cap{margin:0;font-size:11.5px;font-weight:900;letter-spacing:.14em;color:var(--sea)}
+.coupon-off{display:flex;align-items:baseline;gap:10px;margin:4px 0 2px;line-height:1}
+.coupon-off strong{font-size:clamp(48px,11vw,76px);font-weight:900;letter-spacing:-.03em;color:var(--sea-deep)}
+.coupon-off span{font-size:clamp(20px,5vw,30px);font-weight:900;color:var(--sun-deep);letter-spacing:.02em}
+.coupon-shop{margin:0;font-size:clamp(15px,3.6vw,18px);font-weight:900;color:var(--ink);line-height:1.5}
+.coupon-how{margin:10px 0 0;font-size:13.8px;color:var(--ink-soft);line-height:1.8}
+.coupon-how b{color:var(--ink)}
+.coupon-conds{margin:6px 0 0;font-size:11.8px;color:var(--ink-dim);line-height:1.8}
+.coupon-foot{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:10.8px;font-weight:800;letter-spacing:.06em;color:var(--ink-dim);line-height:1.6}
+@media (min-width:860px){
+  .coupon-banner{grid-template-columns:112px minmax(0,1fr)}
+  .coupon-stub{flex-direction:column;justify-content:center;padding:24px 0}
+  .coupon-stub-lab{writing-mode:vertical-rl;letter-spacing:.32em}
+  .coupon-main{border-top:0;border-left:3px dashed var(--line-2);padding:26px 32px}
+}
