@@ -85,10 +85,10 @@
     }
   }[LANG];
 
-  /* ---------- スポット（緯度・経度は 2026-12 時点の目安） ---------- */
+  /* ---------- スポット（緯度・経度は 2026-12 に Googleマップ・カカオマップで確認した WGS84 座標） ---------- */
   var PLACES = [
     {
-      id: 'smida', cat: 'coupon', emoji: '🎟️', lat: 35.1589, lng: 129.1721,
+      id: 'smida', cat: 'coupon', emoji: '🎟️', lat: 35.158650, lng: 129.171034,
       img: 'photos/smida-ocean.jpg', badge: '10%',
       name: L2('アトリエ・スミダ 海雲台ミポ店', 'Atelier SMIDA 海雲臺尾浦店'),
       area: L2('海雲台・ミポ（Mipo）', '海雲臺・尾浦'),
@@ -98,7 +98,7 @@
       keys: ['アトリエ・スミダ', 'スミダ', 'SMIDA', '스미다', 'Atelier SMIDA', '阿特里耶']
     },
     {
-      id: 'sedona', cat: 'food', emoji: '🥪', lat: 35.2110, lng: 129.0076,
+      id: 'sedona', cat: 'food', emoji: '🥪', lat: 35.206130, lng: 129.004830,
       img: 'photos/sedona-jambon.jpg',
       name: L2('カフェ・セドナ 徳川店', 'Cafe Sedona 德川店'),
       area: L2('北区・徳川（トクチョン）', '北區・德川'),
@@ -108,7 +108,7 @@
       keys: ['セドナ', 'カフェ・セドナ', 'Cafe Sedona', '세도나', 'Sedona', '塞多納']
     },
     {
-      id: 'wooseong', cat: 'food', emoji: '🍱', lat: 35.2085, lng: 129.0038,
+      id: 'wooseong', cat: 'food', emoji: '🍱', lat: 35.206430, lng: 129.004880,
       img: 'photos/wooseong-katsunabe.jpg',
       name: L2('ウソン・ドンカス 徳川店', 'Wooseong 炸豬排 德川店'),
       area: L2('北区・亀浦／徳川', '北區・龜浦／德川'),
@@ -138,7 +138,7 @@
       keys: ['海雲台', '海雲臺', 'ヘウンデ', '해운대', 'Haeundae', '海云台']
     },
     {
-      id: 'gwangalli', cat: 'sight', emoji: '🌉', lat: 35.1509, lng: 129.1168,
+      id: 'gwangalli', cat: 'sight', emoji: '🌉', lat: 35.153170, lng: 129.118670,
       img: 'photos/stay-gwangalli.jpg',
       name: L2('広安里ビーチ', '廣安里海水浴場'),
       area: L2('水営区・広安里', '水營區・廣安里'),
@@ -148,7 +148,7 @@
       keys: ['広安里', '廣安里', 'クァンアンリ', '광안리', 'Gwangalli', '广安里']
     },
     {
-      id: 'jagalchi', cat: 'food', emoji: '🐟', lat: 35.0957, lng: 129.0251,
+      id: 'jagalchi', cat: 'food', emoji: '🐟', lat: 35.096630, lng: 129.030800,
       img: 'photos/area-nampo.jpg',
       name: L2('チャガルチ市場', '札嘎其市場'),
       area: L2('中区・南浦洞', '中區・南浦洞'),
@@ -208,7 +208,7 @@
       keys: ['海東龍宮寺', 'ヘドンヨングンサ', '해동용궁사', 'Haedong']
     },
     {
-      id: 'taejongdae', cat: 'sight', emoji: '🌲', lat: 35.0585, lng: 129.0877,
+      id: 'taejongdae', cat: 'sight', emoji: '🌲', lat: 35.053070, lng: 129.087200,
       img: 'photos/area-gijang.jpg',
       name: L2('太宗台（影島）', '太宗臺（影島）'),
       area: L2('影島区・東三', '影島區'),
@@ -218,7 +218,7 @@
       keys: ['太宗台', '太宗臺', 'テジョンデ', '태종대', 'Taejongdae', '影島', 'ヨンド']
     },
     {
-      id: 'gimhae', cat: 'move', emoji: '✈️', lat: 35.1801, lng: 128.9364,
+      id: 'gimhae', cat: 'move', emoji: '✈️', lat: 35.172870, lng: 128.947180,
       img: '',
       name: L2('金海国際空港', '金海國際機場'),
       area: L2('江西区・大渚', '江西區'),
