@@ -1,0 +1,48 @@
+{
+  "id": "/busan-guide/",
+  "name": "釜山リアルガイド｜地元目線の釜山旅行ガイド",
+  "short_name": "釜山リアルガイド",
+  "description": "海雲台・広安里・西面・南浦洞・機張・影島を地元目線で案内。天気と7日予報、円↔ウォン両替計算、指差し韓国語カード、Visit Busan Pass、空港アクセス、ホテル予約を1ページに。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "/busan-guide/",
+  "scope": "/busan-guide/",
+  "display": "standalone",
+  "background_color": "#f2f9ff",
+  "theme_color": "#f2f9ff",
+  "categories": ["travel", "navigation"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "両替計算",
+      "short_name": "両替計算",
+      "url": "/busan-guide/#money",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "指差し韓国語カード",
+      "short_name": "指差し会話",
+      "url": "/busan-guide/#phrases",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "マイコース",
+      "short_name": "マイコース",
+      "url": "/busan-guide/#myroute",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

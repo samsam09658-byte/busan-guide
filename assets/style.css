@@ -1229,3 +1229,113 @@ body.sb-lock{overflow:hidden}
   .course-step{grid-template-columns:52px 24px minmax(0,1fr);gap:6px 8px}
   .cs-time{font-size:11.4px}
 }
+
+/* ===== PWA: 앱 설치 버튼 · 설치 배너 · 설치 안내 모달 (assets/pwa.js) =====
+   busan-guide(--sea 계열)·fukunyan(--coral 계열) 공통. 색은 사이트 변수에서 가져온다. */
+.pwa-install-btn,
+.pwa-banner,
+.pwa-modal{
+  --pwa-acc:var(--sea, var(--coral, #1f86c4));
+  --pwa-acc-deep:var(--sea-deep, var(--coral-deep, #0f5c88));
+  --pwa-soft:var(--sea-soft, var(--coral-soft, #dcefff));
+  --pwa-ink:var(--ink, #14313f);
+  --pwa-dim:var(--ink-dim, #7e9aa8);
+  --pwa-line:var(--line, #d9e9f4);
+  --pwa-chip:#eef2f6;
+}
+
+/* 헤더 설치 버튼: 기존 pill(note-link / cafe-link)과 같은 무게감·같은 줄바꿈 규칙 */
+.pwa-install-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:12.5px;font-weight:800;line-height:1.2;
+  color:var(--pwa-acc-deep);
+  background:#fff;border:1px solid var(--pwa-line);border-radius:999px;
+  padding:8px 12px;box-shadow:var(--shadow-sm, 0 2px 8px rgba(30,90,130,.07));
+  white-space:nowrap;cursor:pointer;flex:0 0 auto;
+  transition:transform .16s ease,border-color .16s ease;
+}
+.pwa-install-btn:hover{transform:translateY(-1px);border-color:var(--pwa-acc)}
+.pwa-install-btn:focus-visible{outline:2px solid var(--pwa-acc-deep);outline-offset:2px}
+.pwa-install-btn .pwa-install-ico{font-size:14px;line-height:1}
+html.pwa-is-standalone .pwa-install-btn{display:none !important}
+@media (max-width:560px){
+  .pwa-install-btn{padding:8px 10px;gap:4px;font-size:11.5px}
+}
+@media (max-width:400px){
+  .pwa-install-btn{padding:8px 10px;gap:0;font-size:0}
+  .pwa-install-btn .pwa-install-ico{font-size:16px}
+}
+
+/* 설치 배너 (모바일, 닫기 전까지 하단 내비게이션 위에 떠 있음) */
+.pwa-banner{
+  position:fixed;left:10px;right:10px;z-index:65;
+  bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);
+  max-width:640px;margin-inline:auto;
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;
+  background:#fff;color:var(--pwa-ink);
+  border:1px solid var(--pwa-line);border-radius:16px;
+  box-shadow:0 12px 30px rgba(10,40,60,.18);
+  opacity:0;transform:translateY(10px);
+  transition:opacity .25s ease,transform .25s ease;
+  font-size:13px;line-height:1.4;
+}
+.pwa-banner.is-on{opacity:1;transform:none}
+@media (min-width:860px){ .pwa-banner{bottom:18px} }
+.pwa-banner-ico{font-size:22px;line-height:1;flex:0 0 auto}
+.pwa-banner-text{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}
+.pwa-banner-text strong{font-size:12.5px;font-weight:800;line-height:1.35}
+.pwa-banner-text em{font-style:normal;font-size:11px;color:var(--pwa-dim);line-height:1.4}
+.pwa-banner-cta{flex:0 0 auto;border:0;background:var(--pwa-acc);color:#fff;font:inherit;font-size:12.5px;font-weight:800;padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;line-height:1.2}
+.pwa-banner-cta:hover{background:var(--pwa-acc-deep)}
+.pwa-banner-x{flex:0 0 auto;border:0;background:transparent;color:var(--pwa-dim);width:28px;height:28px;border-radius:50%;font-size:13px;line-height:1;cursor:pointer}
+.pwa-banner-x:hover{background:var(--pwa-chip)}
+@media (max-width:380px){ .pwa-banner-text em{display:none} }
+
+/* 설치 안내 모달 */
+.pwa-modal{
+  position:fixed;inset:0;z-index:9100;display:grid;place-items:center;
+  padding:16px;background:rgba(10,25,35,.55);
+  backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+}
+.pwa-modal-card{
+  position:relative;width:100%;max-width:420px;max-height:92vh;overflow:auto;
+  background:#fff;color:var(--pwa-ink);border-radius:20px;
+  padding:22px 20px 18px;box-shadow:0 24px 60px rgba(2,6,23,.35);
+  font-size:14.5px;line-height:1.6;
+}
+.pwa-modal-x{
+  position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;
+  border:0;background:var(--pwa-chip);color:var(--pwa-dim);font-size:14px;cursor:pointer;line-height:1;
+}
+.pwa-modal-x:hover{background:#e2e8f0}
+.pwa-modal-card h2{margin:0 30px 6px 0;font-size:19px;line-height:1.35;letter-spacing:-.01em}
+.pwa-modal-lead{margin:0 0 14px;color:var(--pwa-dim);font-size:12.5px;line-height:1.6}
+.pwa-steps{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.pwa-step{
+  display:flex;align-items:center;gap:10px;
+  background:var(--pwa-soft);border:1px solid var(--pwa-line);border-radius:14px;
+  padding:10px 12px;
+}
+.pwa-step-num{
+  flex:0 0 auto;width:22px;height:22px;border-radius:50%;
+  background:var(--pwa-acc);color:#fff;font-size:12px;font-weight:800;
+  display:grid;place-items:center;line-height:1;
+}
+.pwa-step-icon{
+  flex:0 0 auto;width:40px;height:40px;border-radius:12px;
+  background:#fff;border:1px solid var(--pwa-line);color:var(--pwa-acc-deep);
+  display:grid;place-items:center;
+}
+.pwa-step-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pwa-step-icon svg.pwa-fill{fill:currentColor;stroke:none}
+.pwa-step-body{display:flex;flex-direction:column;gap:1px;min-width:0}
+.pwa-step-body strong{font-size:13px;font-weight:800;line-height:1.45}
+.pwa-step-body em{font-style:normal;font-size:11.5px;color:var(--pwa-dim);line-height:1.45}
+.pwa-modal-note{margin:0 0 14px;font-size:11.5px;color:var(--pwa-dim);line-height:1.55}
+.pwa-modal-ok{
+  width:100%;border:0;border-radius:12px;background:var(--pwa-acc);color:#fff;
+  font:inherit;font-size:14px;font-weight:800;padding:12px;cursor:pointer;
+}
+.pwa-modal-ok:hover{background:var(--pwa-acc-deep)}
+body.pwa-modal-open{overflow:hidden}
