@@ -1252,9 +1252,9 @@ body.sb-lock{overflow:hidden}
   background:var(--pwa-soft);border:1px solid var(--pwa-acc);border-radius:999px;
   padding:8px 12px;box-shadow:var(--shadow-sm, 0 2px 8px rgba(30,90,130,.07));
   white-space:nowrap;cursor:pointer;flex:0 0 auto;
-  transition:transform .16s ease,border-color .16s ease,background-color .16s ease;
+  transition:transform .16s ease,border-color .16s ease;
 }
-.pwa-install-btn:hover{transform:translateY(-1px);border-color:var(--pwa-acc-deep);background:#fff}
+.pwa-install-btn:hover{transform:translateY(-1px);border-color:var(--pwa-acc-deep)}
 .pwa-install-btn:focus-visible{outline:2px solid var(--pwa-acc-deep);outline-offset:2px}
 .pwa-install-btn .pwa-install-ico{font-size:14px;line-height:1}
 html.pwa-is-standalone .pwa-install-btn{display:none !important}
