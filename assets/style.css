@@ -1249,21 +1249,27 @@ body.sb-lock{overflow:hidden}
   display:inline-flex;align-items:center;gap:5px;
   font-size:12.5px;font-weight:800;line-height:1.2;
   color:var(--pwa-acc-deep);
-  background:#fff;border:1px solid var(--pwa-line);border-radius:999px;
+  background:var(--pwa-soft);border:1px solid var(--pwa-acc);border-radius:999px;
   padding:8px 12px;box-shadow:var(--shadow-sm, 0 2px 8px rgba(30,90,130,.07));
   white-space:nowrap;cursor:pointer;flex:0 0 auto;
-  transition:transform .16s ease,border-color .16s ease;
+  transition:transform .16s ease,border-color .16s ease,background-color .16s ease;
 }
-.pwa-install-btn:hover{transform:translateY(-1px);border-color:var(--pwa-acc)}
+.pwa-install-btn:hover{transform:translateY(-1px);border-color:var(--pwa-acc-deep);background:#fff}
 .pwa-install-btn:focus-visible{outline:2px solid var(--pwa-acc-deep);outline-offset:2px}
 .pwa-install-btn .pwa-install-ico{font-size:14px;line-height:1}
 html.pwa-is-standalone .pwa-install-btn{display:none !important}
 @media (max-width:560px){
-  .pwa-install-btn{padding:8px 10px;gap:4px;font-size:11.5px}
+  /* 좁은 화면에서도 '앱 설치 / アプリ追加 / 安裝App' 라벨이 사라지지 않게 크기만 줄인다 */
+  .pwa-install-btn{padding:7px 11px;gap:4px;font-size:11.5px;letter-spacing:-.01em}
+  .pwa-install-btn .pwa-install-ico{font-size:14px}
+  /* 헤더 도구가 두 줄로 감길 때는 오른쪽 정렬 + 촘촘한 row-gap 으로 깔끔하게 */
+  .header-tools{justify-content:flex-end;row-gap:6px}
 }
 @media (max-width:400px){
-  .pwa-install-btn{padding:8px 10px;gap:0;font-size:0}
-  .pwa-install-btn .pwa-install-ico{font-size:16px}
+  .pwa-install-btn{padding:7px 10px;gap:3px;font-size:11px}
+  .pwa-install-btn .pwa-install-ico{font-size:13px}
+  /* 360px 폰에서 헤더 도구가 한 줄에 들어가도록 가로 간격만 살짝 줄인다 */
+  .header-tools{column-gap:6px}
 }
 
 /* 설치 배너 (모바일, 닫기 전까지 하단 내비게이션 위에 떠 있음) */

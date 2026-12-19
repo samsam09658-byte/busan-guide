@@ -19,8 +19,8 @@
 
   var STR = {
     ja: {
-      btn: 'アプリ保存',
-      btnAria: 'ホーム画面にアプリとして追加する',
+      btn: 'アプリ追加',
+      btnAria: 'アプリをインストール（ホーム画面に追加）',
       bannerTitle: 'ホーム画面に追加してアプリのように',
       bannerSub: 'オフラインでも両替計算・指差し会話・マイコースが使えます',
       bannerCta: '追加する',
@@ -40,8 +40,8 @@
       close: '閉じる'
     },
     zh: {
-      btn: '存成 App',
-      btnAria: '把網站加到主畫面，像 App 一樣使用',
+      btn: '安裝App',
+      btnAria: '安裝 App（加到主畫面）',
       bannerTitle: '加到主畫面，像 App 一樣使用',
       bannerSub: '離線也能用匯率換算、韓語指指卡和我的行程',
       bannerCta: '加入',
@@ -61,8 +61,8 @@
       close: '關閉'
     },
     ko: {
-      btn: '앱으로 저장',
-      btnAria: '홈 화면에 추가해 앱처럼 사용하기',
+      btn: '앱 설치',
+      btnAria: '앱 설치（홈 화면에 추가）',
       bannerTitle: '홈 화면에 추가하고 앱처럼',
       bannerSub: '오프라인에서도 환율 계산·회화 카드·내 동선이 열려요',
       bannerCta: '추가',
@@ -156,7 +156,7 @@
     btn.className = 'pwa-install-btn';
     btn.hidden = true;
     btn.setAttribute('aria-label', STR.btnAria);
-    btn.innerHTML = '<span class="pwa-install-ico" aria-hidden="true">📱</span>' +
+    btn.innerHTML = '<span class="pwa-install-ico" aria-hidden="true">📲</span>' +
       '<span class="pwa-install-label">' + STR.btn + '</span>';
     var sb = tools.querySelector('.sb-head');
     if (sb) tools.insertBefore(btn, sb); else tools.appendChild(btn);
