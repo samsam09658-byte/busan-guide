@@ -1370,8 +1370,8 @@ body.pwa-modal-open{overflow:hidden}
 .photo-body .ticks{gap:10px}
 .photo-body .card-links{margin-top:auto;padding-top:16px}
 .photo-note{margin-top:16px}
-#photospots,.photo-card[id]{scroll-margin-top:118px}
+#photospots,.photo-card[id]{scroll-margin-top:18px}
 @media (min-width:860px){
   .photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #photospots,.photo-card[id]{scroll-margin-top:96px}
+  #photospots,.photo-card[id]{scroll-margin-top:184px}
 }
