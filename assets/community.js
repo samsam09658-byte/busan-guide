@@ -7,7 +7,7 @@ window.COMMUNITY_CONFIG = window.COMMUNITY_CONFIG || (() => {
   const sc = window.SAVED_CONFIG || {};
   return {
     site: sc.site === 'fukunyan' ? 'fukuoka' : 'busan',
-    lang: sc.lang === 'ko' ? 'ko' : sc.lang === 'zh-TW' ? 'zh-TW' : 'ja'
+    lang: sc.lang === 'ko' ? 'ko' : sc.lang === 'zh-TW' ? 'zh-TW' : sc.lang === 'en' ? 'en' : 'ja'
   };
 })();
 
@@ -16,8 +16,8 @@ window.COMMUNITY_CONFIG = window.COMMUNITY_CONFIG || (() => {
 
   const CFG = window.COMMUNITY_CONFIG || {};
   const SITE = CFG.site === 'fukuoka' ? 'fukuoka' : 'busan';
-  const LANG = CFG.lang === 'ko' ? 'ko' : CFG.lang === 'zh-TW' ? 'zh-TW' : 'ja';
-  const LOCALE = LANG === 'ko' ? 'ko-KR' : LANG === 'zh-TW' ? 'zh-TW' : 'ja-JP';
+  const LANG = CFG.lang === 'ko' ? 'ko' : CFG.lang === 'zh-TW' ? 'zh-TW' : CFG.lang === 'en' ? 'en' : 'ja';
+  const LOCALE = LANG === 'ko' ? 'ko-KR' : LANG === 'zh-TW' ? 'zh-TW' : LANG === 'en' ? 'en-US' : 'ja-JP';
   const IS_KO = LANG === 'ko';
   const IS_ZH = LANG === 'zh-TW';
 
@@ -205,6 +205,64 @@ window.COMMUNITY_CONFIG = window.COMMUNITY_CONFIG || (() => {
       txSaveErr: '모집 글을 수정하지 못했어요.',
       txNoteLabel: '메모',
       jumboRate: '×1.4'
+    },
+    en: {
+      boardTitle: '🗣️ Travellers\' voices — reviews, questions & tips',
+      boardSub: 'A board where travellers share what they experienced and what they want to know.',
+      boardLive: 'Anyone can read. Log in to post and comment.',
+      catAll: 'All', catQuestion: 'Questions', catReview: 'Reviews', catTip: 'Tips & deals',
+      empty: 'No posts yet. Be the first to say something.',
+      formTitle: 'New post',
+      titleLabel: 'Title', titlePh: 'e.g.) Breakfast in Haeundae — this place was great',
+      catLabel: 'Category',
+      bodyLabel: 'Post', bodyPh: 'Share what you experienced or what you would like to know.',
+      post: 'Post',
+      loginRequired: 'Log in to post and comment.',
+      login: 'Log in',
+      minTitle: 'Enter a title of at least 2 characters.',
+      minBody: 'Enter a message of at least 2 characters.',
+      commentPh: 'Write a comment (opinion, extra info…)',
+      commentSend: 'Comment',
+      noComment: 'No comments yet.',
+      commentWord: 'Comments',
+      del: 'Delete',
+      delConfirm: 'Delete this?',
+      working: 'Sending…',
+      err: 'Could not send. Wait a moment and try again.',
+      loading: 'Loading…',
+      preparing: 'Getting ready. Please wait a moment.',
+      author: 'Traveller',
+      commentErr: 'Could not send the comment.',
+      commentMin: 'Enter a comment.',
+      posted: 'Posted.',
+      commented: 'Comment added.',
+
+      txTitle: '🚕 Taxi share — find riders',
+      txSub: 'Fixed routes only: airport ⇄ major station. Split the taxi fare with travellers heading out on the same day.',
+      txSafetyTitle: 'Safety rules',
+      txSafety1: 'Pick only one of the 4 routes below (airport ⇄ a busy major station). Free-text destinations cannot be entered.',
+      txSafety2: 'Never write phone numbers, KakaoTalk or LINE IDs. Arrange things in the comments on this page.',
+      txSafety3: 'Meet at the station ticket gate or tourist information centre — a bright, busy place.',
+      txSafety4: 'Always use a licensed taxi. Paying for a ride in a private car or an unlicensed taxi is illegal.',
+      txSafety5: 'This site is not involved in dispatch, arrangement or payment at all. Fares are only meant to be split 1/N between riders on the meter fare.',
+      txRoute: 'Route', txDir: 'Direction', txVehicle: 'Vehicle', txDate: 'Ride date', txTime: 'Departure time',
+      txSeats: 'Seats wanted (including you)', txNote: 'Notes (bags, meeting point…)',
+      txNotePh: 'e.g.) 2 suitcases / meet near Exit 4',
+      txNoteWarn: 'Do not write contact details.',
+      dirToCity: 'Airport → city (to hotel)', dirToAirport: 'City → airport (day of return)',
+      vehStandard: 'Regular taxi (up to 4)', vehJumbo: 'Large taxi / van (up to 6 · big suitcases OK)',
+      perPerson: 'Estimated per person', unit: ' ppl', about: 'approx. ',
+      txSubmit: 'Post a ride',
+      txEmpty: 'No ride offers yet. Be the first.',
+      txOpen: 'Open', txClosed: 'Closed',
+      txJoined: 'joined', txLeft: '·', txLeftUnit: ' seats left',
+      txClose: 'Close this offer', txReopen: 'Reopen this offer',
+      txDateInvalid: 'Choose a ride date.',
+      txTimeInvalid: 'Choose a departure time.',
+      txPosted: 'Offer posted.',
+      txSaveErr: 'Could not update the offer.',
+      txNoteLabel: 'Note',
+      jumboRate: '×1.4'
     }
   }[LANG];
 
@@ -221,31 +279,31 @@ window.COMMUNITY_CONFIG = window.COMMUNITY_CONFIG || (() => {
   const ROUTES = SITE === 'busan'
     ? [
         { key: 'gimhae_seomyeon', fareMin: 18000, fareMax: 18000,
-          airport: { ja: '金海空港', 'zh-TW': '金海機場', ko: '김해공항' },
-          hub: { ja: '西面（ソミョン）駅', 'zh-TW': '西面站', ko: '서면역' } },
+          airport: { ja: '金海空港', 'zh-TW': '金海機場', ko: '김해공항', en: 'Gimhae Airport' },
+          hub: { ja: '西面（ソミョン）駅', 'zh-TW': '西面站', ko: '서면역', en: 'Seomyeon Station' } },
         { key: 'gimhae_busan', fareMin: 20000, fareMax: 20000,
-          airport: { ja: '金海空港', 'zh-TW': '金海機場', ko: '김해공항' },
-          hub: { ja: '釜山駅', 'zh-TW': '釜山站', ko: '부산역' } },
+          airport: { ja: '金海空港', 'zh-TW': '金海機場', ko: '김해공항', en: 'Gimhae Airport' },
+          hub: { ja: '釜山駅', 'zh-TW': '釜山站', ko: '부산역', en: 'Busan Station' } },
         { key: 'gimhae_nampo', fareMin: 20000, fareMax: 20000,
-          airport: { ja: '金海空港', 'zh-TW': '金海機場', ko: '김해공항' },
-          hub: { ja: '南浦（ナムポ）駅', 'zh-TW': '南浦站', ko: '남포역' } },
+          airport: { ja: '金海空港', 'zh-TW': '金海機場', ko: '김해공항', en: 'Gimhae Airport' },
+          hub: { ja: '南浦（ナムポ）駅', 'zh-TW': '南浦站', ko: '남포역', en: 'Nampo Station' } },
         { key: 'gimhae_haeundae', fareMin: 25000, fareMax: 25000,
-          airport: { ja: '金海空港', 'zh-TW': '金海機場', ko: '김해공항' },
-          hub: { ja: '海雲台・広安里', 'zh-TW': '海雲台・廣安里', ko: '해운대·광안리' } }
+          airport: { ja: '金海空港', 'zh-TW': '金海機場', ko: '김해공항', en: 'Gimhae Airport' },
+          hub: { ja: '海雲台・広安里', 'zh-TW': '海雲台・廣安里', ko: '해운대·광안리', en: 'Haeundae · Gwangalli' } }
       ]
     : [
         { key: 'fuk_airport_hakata', fareMin: 1500, fareMax: 1800,
-          airport: { ja: '福岡空港', 'zh-TW': '福岡機場', ko: '후쿠오카공항' },
-          hub: { ja: '博多駅', 'zh-TW': '博多站', ko: '하카타역' } },
+          airport: { ja: '福岡空港', 'zh-TW': '福岡機場', ko: '후쿠오카공항', en: 'Fukuoka Airport' },
+          hub: { ja: '博多駅', 'zh-TW': '博多站', ko: '하카타역', en: 'Hakata Station' } },
         { key: 'fuk_airport_tenjin', fareMin: 2200, fareMax: 2500,
-          airport: { ja: '福岡空港', 'zh-TW': '福岡機場', ko: '후쿠오카공항' },
-          hub: { ja: '天神駅', 'zh-TW': '天神站', ko: '텐진역' } },
+          airport: { ja: '福岡空港', 'zh-TW': '福岡機場', ko: '후쿠오카공항', en: 'Fukuoka Airport' },
+          hub: { ja: '天神駅', 'zh-TW': '天神站', ko: '텐진역', en: 'Tenjin Station' } },
         { key: 'fuk_airport_nakasu', fareMin: 2000, fareMax: 2400,
-          airport: { ja: '福岡空港', 'zh-TW': '福岡機場', ko: '후쿠오카공항' },
-          hub: { ja: '中洲・キャナルシティ', 'zh-TW': '中洲・運河城', ko: '나카스·캐널시티' } },
+          airport: { ja: '福岡空港', 'zh-TW': '福岡機場', ko: '후쿠오카공항', en: 'Fukuoka Airport' },
+          hub: { ja: '中洲・キャナルシティ', 'zh-TW': '中洲・運河城', ko: '나카스·캐널시티', en: 'Nakasu · Canal City' } },
         { key: 'fuk_airport_dazaifu', fareMin: 4500, fareMax: 6000,
-          airport: { ja: '福岡空港', 'zh-TW': '福岡機場', ko: '후쿠오카공항' },
-          hub: { ja: '太宰府駅', 'zh-TW': '太宰府站', ko: '다자이후역' } }
+          airport: { ja: '福岡空港', 'zh-TW': '福岡機場', ko: '후쿠오카공항', en: 'Fukuoka Airport' },
+          hub: { ja: '太宰府駅', 'zh-TW': '太宰府站', ko: '다자이후역', en: 'Dazaifu Station' } }
       ];
   const ROUTE_BY_KEY = Object.fromEntries(ROUTES.map((r) => [r.key, r]));
 

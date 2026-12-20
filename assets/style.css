@@ -1345,3 +1345,11 @@ html.pwa-is-standalone .pwa-install-btn{display:none !important}
 }
 .pwa-modal-ok:hover{background:var(--pwa-acc-deep)}
 body.pwa-modal-open{overflow:hidden}
+
+/* 4言語切替 (ja/zh-TW/en/ko): 小さい画面でも収まるように */
+@media (max-width:520px){
+  .header-search{flex-wrap:wrap}
+  .lang-switch{font-size:10.5px}
+  .lang-switch a,.lang-switch .lang-cur{padding:4px 7px}
+  .lang-switch--mobile{margin-left:auto}
+}

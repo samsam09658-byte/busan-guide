@@ -11,15 +11,19 @@
  *  visitors receive the new file set on their next launch.
  */
 const CACHE_PREFIX = 'busan-guide-';
-const CACHE_VERSION = 'v20261219b';
+const CACHE_VERSION = 'v20261220a';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 /* Relative to the worker scope → https://…/busan-guide/<path> */
 const PRECACHE = [
   'index.html',
   'zh-tw/index.html',
+  'en/index.html',
+  'ko/index.html',
   'manifest.webmanifest',
   'zh-tw/manifest.webmanifest',
+  'en/manifest.webmanifest',
+  'ko/manifest.webmanifest',
   'assets/style.css',
   'assets/app.js',
   'assets/saved.js',

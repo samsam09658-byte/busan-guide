@@ -15,7 +15,7 @@
 
   var ROOT = document.documentElement;
   var LANG = (ROOT.lang || 'ko').toLowerCase();
-  var KEY = LANG.indexOf('zh') === 0 ? 'zh' : LANG.indexOf('ja') === 0 ? 'ja' : 'ko';
+  var KEY = LANG.indexOf('zh') === 0 ? 'zh' : LANG.indexOf('ja') === 0 ? 'ja' : LANG.indexOf('en') === 0 ? 'en' : 'ko';
 
   var STR = {
     ja: {
@@ -59,6 +59,27 @@
       step2Desktop: '或右上「⋮」→「安裝應用程式」',
       note: 'iPhone・iPad 請用 Safari 開啟本頁後再加入。',
       close: '關閉'
+    },
+    en: {
+      btn: 'Install app',
+      btnAria: 'Install the app (add to home screen)',
+      bannerTitle: 'Add to your home screen and use it like an app',
+      bannerSub: 'Converter, phrase cards and My Route work even offline',
+      bannerCta: 'Add',
+      bannerLater: 'Not now',
+      modalTitle: 'Add to home screen',
+      modalLead: 'Open it in one tap from the home screen icon, and basic info stays readable with no signal.',
+      step1Share: 'Tap the share button [□↑] at the bottom of the screen',
+      step1ShareSub: 'In the middle of the Safari toolbar at the bottom',
+      step2Add: 'Tap “Add to Home Screen”',
+      step2AddSub: 'Scroll the menu a little → tap “Add” at the top right to finish',
+      step1Menu: 'Tap the “⋮” menu at the top right',
+      step2Install: 'Tap “Install app” or “Add to Home screen”',
+      step2InstallSub: 'Tap “Install” to finish',
+      step1Desktop: 'Click the install icon at the right of the address bar',
+      step2Desktop: 'Or top-right “⋮” → “Install app”',
+      note: 'On iPhone and iPad you can only add it from Safari.',
+      close: 'Close'
     },
     ko: {
       btn: '앱 설치',

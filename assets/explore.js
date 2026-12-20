@@ -15,19 +15,13 @@
   'use strict';
 
   var CFG = window.EXPLORE_CONFIG || {};
-  var LANG = CFG.lang === 'zh-TW' ? 'zh-TW' : 'ja';
+  var LANG = CFG.lang === 'zh-TW' ? 'zh-TW' : CFG.lang === 'en' ? 'en' : CFG.lang === 'ko' ? 'ko' : 'ja';
   var BASE = typeof CFG.assets === 'string' ? CFG.assets : '';
   var SITE = CFG.site === 'fukuoka' ? 'fukuoka' : 'busan';
 
   /* ---------- 文言 ---------- */
   function L2(ja, zh) { var o = { ja: ja }; o['zh-TW'] = zh; return o; }
-  var tx = function (v) {
-    if (v == null) return '';
-    if (typeof v === 'string') return v;
-    return v[LANG] || v.ja || '';
-  };
-
-  var T = {
+  var T_ALL = {
     ja: {
       jump: 'このエリアの解説へ',
       maps: 'ルート',
@@ -82,8 +76,79 @@
       routeTitle: '【我的釜山行程】',
       routeDirLabel: '路線',
       routeCredit: 'BUSAN REAL GUIDE ・ 釜山真實指南'
+    },
+    en: {
+      jump: 'Go to this area\'s guide',
+      maps: 'Route',
+      add: '＋ Route',
+      added: '✓ Added',
+      toastAdd: 'Added to My Busan route',
+      toastRemove: 'Removed from My Busan route',
+      toastCourse: 'Added the stops of this course to My Busan route',
+      copyOk: 'Copied. Paste it straight into KakaoTalk or LINE.',
+      copyNg: 'Could not copy. Long-press the screen to select.',
+      shareTitle: 'My Busan route',
+      shareFail: 'Could not share. Copy the text instead.',
+      routeEmpty: 'No places yet. Add them from the map pins or the buttons below.',
+      routeCount: function (n) { return n + ' places'; },
+      noPlace: 'No place registered',
+      savedPage: 'Open the saved page',
+      up: 'Move up',
+      down: 'Move down',
+      remove: 'Remove from route',
+      courseMap: 'Show on map',
+      courseDir: 'Open route',
+      courseAdd: 'Add this course',
+      mapFail: 'Could not load the map library. Showing the spot list instead.',
+      mapHint: 'Tap a pin for a photo and a one-liner.',
+      routeTitle: '【My Busan route】',
+      routeDirLabel: 'Route',
+      routeCredit: 'BUSAN REAL GUIDE ・ Busan Real Guide',
+      siteUrl: 'https://samsam09658-byte.github.io/busan-guide/en/'
+    },
+    ko: {
+      jump: '이 권역 소개 보기',
+      maps: '길찾기',
+      add: '＋코스',
+      added: '✓ 추가됨',
+      toastAdd: '내 부산 코스에 담았어요',
+      toastRemove: '내 부산 코스에서 뺐어요',
+      toastCourse: '이 코스의 장소를 내 부산 코스에 담았어요',
+      copyOk: '복사했어요. 카카오톡·LINE에 그대로 붙여넣을 수 있어요.',
+      copyNg: '복사하지 못했어요. 화면을 길게 눌러 선택해 주세요.',
+      shareTitle: '내 부산 코스',
+      shareFail: '공유하지 못했어요. 텍스트를 복사해서 사용해 주세요.',
+      routeEmpty: '아직 장소가 없어요. 지도 핀이나 아래 버튼에서 담을 수 있어요.',
+      routeCount: function (n) { return n + '곳'; },
+      noPlace: '등록된 장소 없음',
+      savedPage: '저장한 페이지 열기',
+      up: '위로',
+      down: '아래로',
+      remove: '코스에서 빼기',
+      courseMap: '지도에서 보기',
+      courseDir: '길찾기 열기',
+      courseAdd: '이 코스 담기',
+      mapFail: '지도 라이브러리를 불러오지 못했어요. 대신 장소 목록을 보여 드립니다.',
+      mapHint: '핀을 누르면 사진과 한 줄 설명이 나옵니다.',
+      routeTitle: '【내 부산 코스】',
+      routeDirLabel: '길찾기',
+      routeCredit: 'BUSAN REAL GUIDE ・ 부산 리얼 가이드',
+      siteUrl: 'https://samsam09658-byte.github.io/busan-guide/ko/'
     }
-  }[LANG];
+  };
+  var T = T_ALL[LANG] || T_ALL.ja;
+
+  /* en / ko translations keyed by the Japanese source string (L2(ja, zh)) */
+  var XL = {"アトリエ・スミダ 海雲台ミポ店": {"en": "Atelier SMIDA Haeundae Mipo", "ko": "아틀리에 스미다 해운대 미포점"}, "海雲台・ミポ（Mipo）": {"en": "Haeundae · Mipo", "ko": "해운대·미포"}, "窓一面に海が広がる果物ケーキの店。全メニュー10%クーポン。": {"en": "A fruit-cake shop with a wall of windows onto the sea. 10% off the whole menu.", "ko": "창 가득 바다가 펼쳐진 과일 케이크 가게. 전 메뉴 10% 쿠폰."}, "お店とクーポン": {"en": "Shop & coupon", "ko": "가게·쿠폰"}, "カフェ・セドナ 徳川店": {"en": "Cafe Sedona Deokcheon", "ko": "카페 세도나 덕천점"}, "北区・徳川（トクチョン）": {"en": "Buk-gu · Deokcheon", "ko": "북구·덕천"}, "手作りジャンボン・チャバタのテイクアウト専門カフェ。": {"en": "A takeaway café famous for its house-made jambon ciabatta.", "ko": "수제 잠봉 치아바타 테이크아웃 전문 카페."}, "お店の紹介": {"en": "About the shop", "ko": "가게 소개"}, "ウソン・ドンカス 徳川店": {"en": "Wooseong Donkatsu Deokcheon", "ko": "우성돈까스 덕천점"}, "北区・亀浦／徳川": {"en": "Buk-gu · Gupo / Deokcheon", "ko": "북구·구포/덕천"}, "地元の人が通うトンカツ食堂。冬はキムチうどん。": {"en": "A neighbourhood tonkatsu canteen locals go to. Kimchi udon in winter.", "ko": "현지인이 다니는 돈까스 식당. 겨울엔 김치우동."}, "青沙浦（スカイカプセル）": {"en": "Cheongsapo (Sky Capsule)", "ko": "청사포(스카이캡슐)"}, "海雲台・青沙浦": {"en": "Haeundae · Cheongsapo", "ko": "해운대·청사포"}, "スカイカプセルの終点。海辺列車はその先の松亭（ソンジョン）まで走ります。灯台とカフェの町。": {"en": "The far end of the Sky Capsule. The beach train runs on to Songjeong. A town of lighthouses and cafés.", "ko": "스카이캡슐의 종점. 해변열차는 그 너머 송정까지 달립니다. 등대와 카페의 마을."}, "チケットを見る": {"en": "See tickets", "ko": "티켓 보기"}, "海雲台ビーチ": {"en": "Haeundae Beach", "ko": "해운대 해수욕장"}, "釜山 海雲台区": {"en": "Busan · Haeundae-gu", "ko": "부산 해운대구"}, "幅の広い砂浜。冬は人が少なく、朝の散歩がいちばん気持ちいい。": {"en": "A wide beach. Quiet in winter; morning walks are at their best.", "ko": "폭 넓은 백사장. 겨울엔 사람이 적어 아침 산책이 가장 좋다."}, "エリアの歩き方": {"en": "Area guide", "ko": "권역 가이드"}, "広安里ビーチ": {"en": "Gwangalli Beach", "ko": "광안리 해수욕장"}, "水営区・広安里": {"en": "Suyeong-gu · Gwangalli", "ko": "수영구·광안리"}, "日没後に広安大橋がライトアップ。ビーチ沿いにカフェと屋台。": {"en": "Gwangan Bridge lights up after sunset. Cafés and stalls along the beach.", "ko": "해 질 녘 이후 광안대교가 불을 밝힌다. 해변을 따라 카페와 노점."}, "チャガルチ市場": {"en": "Jagalchi Market", "ko": "자갈치시장"}, "中区・南浦洞": {"en": "Jung-gu · Nampo-dong", "ko": "중구·남포동"}, "1階で魚を選び、2階で調理してもらう市場。": {"en": "Pick fish on the 1st floor, have it cooked on the 2nd.", "ko": "1층에서 생선을 고르고 2층에서 요리해 먹는 시장."}, "甘川文化村": {"en": "Gamcheon Culture Village", "ko": "감천문화마을"}, "沙下区・甘川": {"en": "Saha-gu · Gamcheon", "ko": "사하구·감천"}, "色とりどりの家が重なる坂の村。朝の光がやわらかい。": {"en": "A hillside village of colourful houses. Morning light is soft.", "ko": "알록달록한 집들이 겹겹이 쌓인 언덕 마을. 아침 빛이 부드럽다."}, "南浦洞・国際市場": {"en": "Nampo-dong · Gukje Market", "ko": "남포동·국제시장"}, "中区・国際市場のあたり": {"en": "Jung-gu · around Gukje Market", "ko": "중구·국제시장 주변"}, "ホトクと練り物の屋台通り。豚クッパの店も朝から。": {"en": "A street of hotteok and fish-cake stalls. Pork-soup shops open early too.", "ko": "호떡과 어묵 노점 거리. 돼지국밥집도 아침부터."}, "西面（ソミョン）": {"en": "Seomyeon", "ko": "서면"}, "釜山鎮区・西面": {"en": "Busanjin-gu · Seomyeon", "ko": "부산진구·서면"}, "釜山最大の繁華街。地下街と焼肉、K-ビューティが集まります。": {"en": "Busan's biggest downtown: underground mall, KBBQ and K-beauty in one place.", "ko": "부산 최대 번화가. 지하상가와 고기구이, K-뷰티가 모여 있다."}, "田浦カフェ通り": {"en": "Jeonpo Café Street", "ko": "전포 카페거리"}, "釜山鎮区・田浦": {"en": "Busanjin-gu · Jeonpo", "ko": "부산진구·전포"}, "古着と雑貨、小さなカフェの路地。昼過ぎから店が揃います。": {"en": "Lanes of vintage clothes, small shops and tiny cafés. Most open after noon.", "ko": "빈티지 의류와 소품, 작은 카페 골목. 낮 지나면 가게가 다 들어선다."}, "海東龍宮寺": {"en": "Haedong Yonggungsa", "ko": "해동용궁사"}, "機張（キジャン）": {"en": "Gijang", "ko": "기장"}, "崖の上に立つ海辺の寺。階段が多いので動きやすい靴で。": {"en": "A seaside temple on the cliff. Many stairs — wear easy shoes.", "ko": "절벽 위에 선 바다 사찰. 계단이 많아 편한 신발을 신자."}, "太宗台（影島）": {"en": "Taejongdae (Yeongdo)", "ko": "태종대(영도)"}, "影島区・東三": {"en": "Yeongdo-gu · Dongsam", "ko": "영도구·동삼"}, "断崖と海の遊園地。いまはタヌビ列車が運休中で、代わりの無料周回バス（水〜日）で回れます。": {"en": "Cliffs and a seaside park. The Danubi train is suspended; a free shuttle bus runs instead (Wed–Sun).", "ko": "절벽과 바다 유원지. 지금은 다누비 열차가 운행 중단이라 무료 순환버스(수~일)로 돈다."}, "金海国際空港": {"en": "Gimhae International Airport", "ko": "김해국제공항"}, "江西区・大渚": {"en": "Gangseo-gu · Daejeo", "ko": "강서구·대저"}, "市内へは軽電鉄＋地下鉄が安くて確実。夜はタクシーを。": {"en": "Into town, light rail + subway is cheap and reliable. Take a taxi at night.", "ko": "시내로는 경전철+지하철이 저렴하고 확실. 밤에는 택시를."}, "空港からの移動": {"en": "Airport access", "ko": "공항에서 오기"}, "海雲台 2時間さんぽ": {"en": "Haeundae in 2 hours", "ko": "해운대 2시간 산책"}, "約2時間 ・ 徒歩＋海岸列車": {"en": "About 2 hours · walk + beach train", "ko": "약 2시간 · 도보+해변열차"}, "着いた日や出発前のすき間時間に。海沿いだけを歩く、いちばん軽いコースです。": {"en": "For arrival day or the gap before departure. The lightest course — it only walks the seafront.", "ko": "도착한 날이나 출발 전 빈 시간에. 바닷가만 걷는 가장 가벼운 코스."}, "砂浜を尾浦（ミポ）方向へ。冬は人が少なく歩きやすいです。": {"en": "Walk the beach toward Mipo. Quiet and easy to walk in winter.", "ko": "백사장을 미포 방향으로. 겨울엔 사람이 적어 걷기 좋다."}, "オーシャンビューでケーキとコーヒー。10%クーポンを画面で提示。": {"en": "Cake and coffee with the ocean view. Show the 10% coupon on your screen.", "ko": "오션뷰로 케이크와 커피. 10% 쿠폰을 화면으로 보여 준다."}, "ミポ駅からスカイカプセルで青沙浦へ。海側の席なら、ずっと海が見えます。": {"en": "Sky Capsule from Mipo to Cheongsapo. Sit on the sea side and the view never leaves you.", "ko": "미포역에서 스카이캡슐로 청사포까지. 바다 쪽 좌석이면 내내 바다가 보인다."}, "南浦洞・チャガルチ 半日": {"en": "Nampo-dong · Jagalchi, half day", "ko": "남포동·자갈치 반나절"}, "約4時間 ・ 地下鉄1号線＋村バス": {"en": "About 4 hours · Line 1 + village bus", "ko": "약 4시간 · 지하철 1호선+마을버스"}, "市場と坂の街を、午後から夕方まで。歩く距離は短めです。": {"en": "Markets and hillside lanes from afternoon to evening. Short on walking.", "ko": "시장과 언덕 골목을 오후부터 저녁까지. 걷는 거리는 짧다."}, "1階で魚を見て2階で食べる方式。先に値段と調理代を確認します。": {"en": "Look at the fish on the 1st floor, eat on the 2nd. Check the price and cooking fee first.", "ko": "1층에서 생선을 보고 2층에서 먹는 방식. 가격과 조리비를 먼저 확인."}, "国際市場・BIFF広場でホトクと練り物。小銭があると早いです。": {"en": "Hotteok and fish cakes at Gukje Market and BIFF Square. Coins make it quicker.", "ko": "국제시장·BIFF 광장에서 호떡과 어묵. 동전이 있으면 빠르다."}, "土城駅から村バスで10分。坂と階段が多いので歩きやすい靴で。": {"en": "10 min by village bus from Toseong Station. Slopes and stairs — wear easy shoes.", "ko": "토성역에서 마을버스로 10분. 경사와 계단이 많아 편한 신발을."}, "海と街を1日で": {"en": "Sea and city in one day", "ko": "바다와 도심을 하루에"}, "約8時間 ・ 東海線＋地下鉄＋タクシー": {"en": "About 8 hours · Donghae Line + subway + taxi", "ko": "약 8시간 · 동해선+지하철+택시"}, "午前は東の海、午後は海雲台、夜は広安里。東から西へ一方通行で動くと迷いません。": {"en": "Morning at the eastern sea, afternoon in Haeundae, evening in Gwangalli. Go east to west and you won't get lost.", "ko": "오전엔 동쪽 바다, 오후엔 해운대, 밤엔 광안리. 동에서 서로 한 방향으로 움직이면 헷갈리지 않는다."}, "崖の上の寺。午前の光がいちばんきれいで、人も少ないです。": {"en": "The temple on the cliff. Morning light is the prettiest and it is quieter.", "ko": "절벽 위의 사찰. 오전 빛이 가장 예쁘고 사람도 적다."}, "ミポでランチ代わりのケーキとコーヒー。10%クーポンが使えます。": {"en": "Cake and coffee in place of lunch at Mipo. The 10% coupon works here.", "ko": "미포에서 점심 대신 케이크와 커피. 10% 쿠폰을 쓸 수 있다."}, "スカイカプセルでミポ→青沙浦。夕方の回から埋まるので早めに。": {"en": "Sky Capsule Mipo → Cheongsapo. Evening slots fill first, so go early.", "ko": "스카이캡슐로 미포→청사포. 저녁 회차부터 차니 일찍."}, "夕食と広安大橋の夜景。日没後30分がいちばん濃い色になります。": {"en": "Dinner and Gwangan Bridge at night. The colours are deepest 30 minutes after sunset.", "ko": "저녁과 광안대교 야경. 해 진 뒤 30분이 색이 가장 진하다."}, "雨の日コース": {"en": "Rainy-day course", "ko": "비 오는 날 코스"}, "約4時間 ・ 地下鉄＋地下街（外は最小限）": {"en": "About 4 hours · subway + underground mall (minimal time outside)", "ko": "약 4시간 · 지하철+지하상가(야외 최소)"}, "雨予報の日は、屋根のある場所だけをつなぎます。濡れずに、カフェで長めに休けい。": {"en": "On rainy days, link only places with a roof. Stay dry and linger in a café.", "ko": "비 예보인 날은 지붕 있는 곳만 잇는다. 젖지 않고 카페에서 길게 쉬어 간다."}, "西面地下街。濡れずに長く歩けます。": {"en": "Seomyeon Underground Mall. Walk a long way without getting wet.", "ko": "서면 지하상가. 젖지 않고 길게 걸을 수 있다."}, "路地のカフェでゆっくり。昼過ぎから開く店が多いです。": {"en": "Slow down in a lane café. Many open after noon.", "ko": "골목 카페에서 느긋하게. 낮 지나서 여는 곳이 많다."}, "屋内カフェから雨の広安大橋を眺める。地下鉄2号線で直通です。": {"en": "Watch rainy Gwangan Bridge from an indoor café. Line 2 goes straight there.", "ko": "실내 카페에서 비 오는 광안대교를 바라본다. 지하철 2호선 직통."}, "初めての釜山・外せない5か所": {"en": "First Busan: 5 essentials", "ko": "첫 부산·놓칠 수 없는 5곳"}, "1泊2日 ・ 地下鉄＋タクシー": {"en": "2 days, 1 night · subway + taxi", "ko": "1박 2일 · 지하철+택시"}, "迷ったらこれ。定番だけを、無理のない順番で並べました。": {"en": "When in doubt, this. Only the classics, in an easy order.", "ko": "고민되면 이걸로. 정석만 무리 없는 순서로."}, "1日目 午後": {"en": "Day 1 afternoon", "ko": "1일차 오후"}, "南浦洞・チャガルチで市場と豚クッパ。": {"en": "Markets and pork soup in Nampo-dong · Jagalchi.", "ko": "남포동·자갈치에서 시장과 돼지국밥."}, "1日目 夜": {"en": "Day 1 night", "ko": "1일차 밤"}, "広安大橋の夜景。ビーチ沿いで夕食を。": {"en": "Gwangan Bridge at night. Dinner along the beach.", "ko": "광안대교 야경. 해변에서 저녁."}, "2日目 午前": {"en": "Day 2 morning", "ko": "2일차 오전"}, "甘川文化村。村バスで上まで行くと楽です。": {"en": "Gamcheon Culture Village. The village bus up saves energy.", "ko": "감천문화마을. 마을버스로 위까지 가면 편하다."}, "2日目 昼": {"en": "Day 2 midday", "ko": "2일차 낮"}, "海雲台ビーチとランチ。": {"en": "Haeundae Beach and lunch.", "ko": "해운대 해변과 점심."}, "2日目 午後": {"en": "Day 2 afternoon", "ko": "2일차 오후"}, "スカイカプセルで青沙浦へ。締めにちょうどいいです。": {"en": "Sky Capsule to Cheongsapo — a fine way to finish.", "ko": "스카이캡슐로 청사포까지. 마무리로 딱 좋다."}};
+
+  var tx = function (v) {
+    if (v == null) return '';
+    if (typeof v === 'string') return v;
+    if (v[LANG]) return v[LANG];
+    var x = XL[v.ja];
+    if (x && x[LANG]) return x[LANG];
+    return v.ja || '';
+  };
 
   /* ---------- スポット（緯度・経度は 2026-12 に Googleマップ・カカオマップで確認した WGS84 座標） ---------- */
   var PLACES = [
@@ -702,7 +767,7 @@
     });
     var dir = dirLink(list.map(function (e) { return e.place; }).filter(Boolean));
     if (dir) lines.push('', T.routeDirLabel + ': ' + dir);
-    lines.push('', T.routeCredit + '  https://samsam09658-byte.github.io/busan-guide/');
+    lines.push('', T.routeCredit + '  ' + (T.siteUrl || 'https://samsam09658-byte.github.io/busan-guide/'));
     return lines.join('\n');
   }
 

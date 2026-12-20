@@ -9,7 +9,7 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
 
   const CFG = window.SAVED_CONFIG || {};
   const SITE = CFG.site || 'busan';
-  const LANG = CFG.lang === 'ko' ? 'ko' : CFG.lang === 'zh-TW' ? 'zh-TW' : 'ja';
+  const LANG = CFG.lang === 'ko' ? 'ko' : CFG.lang === 'zh-TW' ? 'zh-TW' : CFG.lang === 'en' ? 'en' : 'ja';
   /* app.js が window.SUPABASE_CONFIG を入れた後に読む（下の boot で再取得） */
   const readCfg = () => {
     const sb = window.SUPABASE_CONFIG || {};
@@ -154,6 +154,51 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
       savedOn: '收藏日',
       loginHint: '可以用電子郵件註冊，或使用 Google 繼續。',
       snsNote: 'Kakao・LINE 登入正在準備中。'
+    },
+    en: {
+      login: 'Log in',
+      mybox: 'Saved',
+      loginTitle: 'Log in / Sign up',
+      loginLead: 'Saved items can be viewed on any device with the same account.',
+      email: 'Email address',
+      password: 'Password (8+ characters)',
+      nickname: 'Nickname (optional)',
+      optin: 'Email me news about new Fukuoka stays and limited coupons (optional)',
+      signin: 'Log in',
+      signup: 'Sign up',
+      google: 'Continue with Google',
+      or: 'or',
+      logout: 'Log out',
+      saved: 'Saved',
+      removed: 'Removed from saved',
+      needLogin: 'Log in to save.',
+      boxTitle: 'Saved (My notes)',
+      boxEmpty: 'Nothing saved yet. Press ☆ on a card to add it here.',
+      boxLead: 'Save places, hotels and coupons you like, together with a memo.',
+      memo: 'Memo',
+      memoPh: 'e.g.) Day 2 lunch / budget ₩10,000',
+      add: 'Add your own',
+      addTitle: 'Title',
+      addPh: 'Place or shop you want to visit',
+      delete: 'Delete',
+      close: 'Close',
+      tabAll: 'All',
+      tabHotel: 'Hotels',
+      tabFood: 'Food',
+      tabTip: 'Info',
+      working: 'Working…',
+      badEmail: 'Check the email address format.',
+      badPass: 'Enter a password of 8+ characters.',
+      signupOk: 'Signed up. Logging you in…',
+      confirmMail: 'We sent a confirmation email. Open the link in it, then log in.',
+      errAuth: 'Could not log in. Check your email and password.',
+      notReady: 'Getting ready. Please wait a moment.',
+      preparing: 'Setting up login.',
+      greet: '',
+      items: 'items',
+      savedOn: 'Saved on',
+      loginHint: 'Sign up with email or continue with Google.',
+      snsNote: 'Kakao · LINE login is coming soon.'
     }
   }[LANG];
 
@@ -267,7 +312,7 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
       btn.dataset.title = title;
       btn.dataset.cat = CARD_CATS[card.dataset.cat] || 'tip';
       btn.setAttribute('aria-pressed', 'false');
-      btn.setAttribute('aria-label', LANG === 'ja' ? '保存する' : LANG === 'ko' ? '저장하기' : '收藏');
+      btn.setAttribute('aria-label', LANG === 'ja' ? '保存する' : LANG === 'ko' ? '저장하기' : LANG === 'en' ? 'Save' : '收藏');
       btn.textContent = '☆';
       btn.addEventListener('click', (ev) => {
         ev.preventDefault();
@@ -331,7 +376,7 @@ window.SAVED_CONFIG = window.SAVED_CONFIG || { site: 'busan', lang: 'ja' };
 
   function itemHTML(it) {
     const d = it.created_at ? new Date(it.created_at) : null;
-    const date = d && !isNaN(d) ? d.toLocaleDateString(LANG === 'ja' ? 'ja-JP' : LANG === 'ko' ? 'ko-KR' : 'zh-TW', { month: 'numeric', day: 'numeric' }) : '';
+    const date = d && !isNaN(d) ? d.toLocaleDateString(LANG === 'ja' ? 'ja-JP' : LANG === 'ko' ? 'ko-KR' : LANG === 'en' ? 'en-US' : 'zh-TW', { month: 'numeric', day: 'numeric' }) : '';
     const link = it.url
       ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a>`
       : esc(it.title);
