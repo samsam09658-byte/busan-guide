@@ -11,7 +11,7 @@
  *  visitors receive the new file set on their next launch.
  */
 const CACHE_PREFIX = 'busan-guide-';
-const CACHE_VERSION = 'v20261220c';
+const CACHE_VERSION = 'v20261220d';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 /* Relative to the worker scope → https://…/busan-guide/<path> */
