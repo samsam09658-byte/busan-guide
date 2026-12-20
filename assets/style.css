@@ -1353,3 +1353,25 @@ body.pwa-modal-open{overflow:hidden}
   .lang-switch a,.lang-switch .lang-cur{padding:4px 7px}
   .lang-switch--mobile{margin-left:auto}
 }
+
+/* --- PHOTO SPOTS（実写フォトスポット） --- */
+.photo-grid{display:grid;gap:14px}
+.photo-card{display:flex;flex-direction:column}
+.photo-media{position:relative;background:var(--sky-2)}
+.photo-media figure{margin:0;overflow:hidden;background:var(--sky-2)}
+.photo-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.photo-hero{aspect-ratio:16/10}
+.photo-hero--portrait{aspect-ratio:4/5}
+.photo-media--trio{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.photo-media--trio .photo-hero{grid-column:1/-1}
+.photo-media--trio .photo-thumb{aspect-ratio:1/1}
+.photo-media--trio .photo-thumb img{object-position:50% 45%}
+.photo-body{display:flex;flex-direction:column;flex:1 1 auto}
+.photo-body .ticks{gap:10px}
+.photo-body .card-links{margin-top:auto;padding-top:16px}
+.photo-note{margin-top:16px}
+#photospots,.photo-card[id]{scroll-margin-top:118px}
+@media (min-width:860px){
+  .photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #photospots,.photo-card[id]{scroll-margin-top:96px}
+}

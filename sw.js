@@ -11,7 +11,7 @@
  *  visitors receive the new file set on their next launch.
  */
 const CACHE_PREFIX = 'busan-guide-';
-const CACHE_VERSION = 'v20261220a';
+const CACHE_VERSION = 'v20261220b';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 /* Relative to the worker scope → https://…/busan-guide/<path> */
@@ -34,7 +34,13 @@ const PRECACHE = [
   'assets/favicon.svg',
   'assets/icon-192.png',
   'assets/icon-512.png',
-  'assets/apple-touch-icon.png'
+  'assets/apple-touch-icon.png',
+  'assets/photos/photospot-dadaepo-1.jpg',
+  'assets/photos/photospot-dadaepo-2.jpg',
+  'assets/photos/photospot-dadaepo-3.jpg',
+  'assets/photos/photospot-bay101.jpg',
+  'assets/photos/photospot-gwangan-sunset.jpg',
+  'assets/photos/photospot-samnak-cherry.jpg'
 ];
 
 const SCOPE_URL = new URL(self.registration.scope);
