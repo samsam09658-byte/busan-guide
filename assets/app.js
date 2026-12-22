@@ -998,51 +998,6 @@ window.SUPABASE_CONFIG = { url: "https://kyuysseapxdvtnzbpudu.supabase.co", anon
     });
   }
 
-  /* ---------- 共有 ---------- */
-  const shareBtn = $('share-page');
-  if (shareBtn) {
-    shareBtn.addEventListener('click', async () => {
-      const data = IS_ZH
-        ? {
-            title: '釜山真實指南｜在地視角的釜山自由行指南',
-            text: '釜山天氣・匯率換算・韓語指指卡，全部都在這一頁。',
-            url: location.href.split('#')[0]
-          }
-        : IS_EN
-        ? {
-            title: 'Busan Real Guide | Local\'s-eye Busan travel guide',
-            text: 'Busan weather, USD↔KRW converter and Korean phrase cards — all on one page.',
-            url: location.href.split('#')[0]
-          }
-        : IS_KO
-        ? {
-            title: '부산 리얼 가이드 | 현지인 시선의 부산 여행 가이드',
-            text: '부산 날씨·환율 계산·여행 표현 카드가 한 페이지에.',
-            url: location.href.split('#')[0]
-          }
-        : {
-            title: '釜山リアルガイド｜地元目線の釜山旅行ガイド',
-            text: '釜山の天気・両替計算・指差し韓国語カードが1ページに。',
-            url: location.href.split('#')[0]
-          };
-      const original = shareBtn.innerHTML;
-      if (navigator.share) {
-        try {
-          await navigator.share(data);
-          return;
-        } catch (e) {
-          /* 共有をキャンセルした場合もコピーには進みません */
-          if (e && e.name === 'AbortError') return;
-        }
-      }
-      const ok = await copyToClipboard(data.url);
-      shareBtn.textContent = ok
-        ? L4('已複製網址', 'URLをコピーしました', 'Link copied', '링크를 복사했어요')
-        : L4('無法複製這頁的網址', 'このページのURLをコピーできませんでした', 'Could not copy this page\'s link', '이 페이지의 링크를 복사하지 못했어요');
-      setTimeout(() => { shareBtn.innerHTML = original; }, 2000);
-    });
-  }
-
   /* ---------- boot ---------- */
   loadWeather();
   loadFx();
