@@ -11,7 +11,7 @@
  *  visitors receive the new file set on their next launch.
  */
 const CACHE_PREFIX = 'busan-guide-';
-const CACHE_VERSION = 'v20261222a';
+const CACHE_VERSION = 'v20261223a';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 /* Relative to the worker scope → https://…/busan-guide/<path> */
@@ -41,7 +41,23 @@ const PRECACHE = [
   'assets/photos/photospot-dadaepo-3.jpg',
   'assets/photos/photospot-bay101.jpg',
   'assets/photos/photospot-gwangan-sunset.jpg',
-  'assets/photos/photospot-samnak-cherry.jpg'
+  'assets/photos/photospot-samnak-cherry.jpg',
+  'assets/photos/nampo-oliveyoung-kiosk.jpg',
+  'assets/photos/nampo-oliveyoung-floor.jpg',
+  'assets/photos/nampo-oliveyoung-torriden.jpg',
+  'assets/photos/nampo-oliveyoung-iope.jpg',
+  'assets/photos/nampo-oliveyoung-skin.jpg',
+  'assets/photos/nampo-gwangbok-street.jpg',
+  'assets/photos/nampo-hanilsa-front.jpg',
+  'assets/photos/nampo-hanilsa-ssanghwa.jpg',
+  'assets/photos/nampo-nightmarket-menu.jpg',
+  'assets/photos/nampo-nightmarket-fry.jpg',
+  'assets/photos/nampo-nightmarket-board.jpg',
+  'assets/photos/nampo-haenyeo-platter.jpg',
+  'assets/photos/nampo-haenyeo-grill.jpg',
+  'assets/photos/nampo-haenyeo-menu.jpg',
+  'assets/photos/nampo-haenyeo-mussel.jpg',
+  'assets/photos/nampo-haenyeo-sannakji.jpg'
 ];
 
 const SCOPE_URL = new URL(self.registration.scope);
