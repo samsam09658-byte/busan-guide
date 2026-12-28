@@ -11,7 +11,7 @@
  *  visitors receive the new file set on their next launch.
  */
 const CACHE_PREFIX = 'busan-guide-';
-const CACHE_VERSION = 'v20261223a';
+const CACHE_VERSION = 'v20261228a';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 /* Relative to the worker scope → https://…/busan-guide/<path> */
@@ -36,6 +36,13 @@ const PRECACHE = [
   'assets/icon-192.png',
   'assets/icon-512.png',
   'assets/apple-touch-icon.png',
+  'assets/mascot-jp.png',
+  'assets/mascot-tw.png',
+  'assets/mascot-jp-sm.png',
+  'assets/mascot-tw-sm.png',
+  'assets/icon-tw-192.png',
+  'assets/icon-tw-512.png',
+  'assets/apple-touch-icon-tw.png',
   'assets/photos/photospot-dadaepo-1.jpg',
   'assets/photos/photospot-dadaepo-2.jpg',
   'assets/photos/photospot-dadaepo-3.jpg',
