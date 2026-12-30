@@ -11,7 +11,7 @@
  *  visitors receive the new file set on their next launch.
  */
 const CACHE_PREFIX = 'busan-guide-';
-const CACHE_VERSION = 'v20261228a';
+const CACHE_VERSION = 'v20261230a';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 /* Relative to the worker scope → https://…/busan-guide/<path> */
@@ -64,7 +64,12 @@ const PRECACHE = [
   'assets/photos/nampo-haenyeo-grill.jpg',
   'assets/photos/nampo-haenyeo-menu.jpg',
   'assets/photos/nampo-haenyeo-mussel.jpg',
-  'assets/photos/nampo-haenyeo-sannakji.jpg'
+  'assets/photos/nampo-haenyeo-sannakji.jpg',
+  'assets/photos/hotel-tt-night.jpg',
+  'assets/photos/hotel-tt-day.jpg',
+  'assets/photos/hotel-tt-tub.jpg',
+  'assets/photos/hotel-tt-sauna.jpg',
+  'assets/photos/hotel-tt-bath.jpg'
 ];
 
 const SCOPE_URL = new URL(self.registration.scope);
