@@ -16,6 +16,22 @@
   var ROOT = document.documentElement;
   var LANG = (ROOT.lang || 'ko').toLowerCase();
   var KEY = LANG.indexOf('zh') === 0 ? 'zh' : LANG.indexOf('ja') === 0 ? 'ja' : LANG.indexOf('en') === 0 ? 'en' : 'ko';
+  var SITE = 'busan-guide';
+
+  /* ---------- GA4 events (sent only when gtag is present) ---------- */
+  function gaEvent(name, params) {
+    try {
+      if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+    } catch (e) {}
+  }
+
+  function trackStandaloneOpenOnce() {
+    try {
+      if (sessionStorage.getItem('pwa-standalone-open-tracked')) return;
+      sessionStorage.setItem('pwa-standalone-open-tracked', '1');
+    } catch (e) {}
+    gaEvent('pwa_standalone_open', { site: SITE });
+  }
 
   var STR = {
     ja: {
@@ -199,7 +215,10 @@
         prompt.prompt();
         if (prompt.userChoice && typeof prompt.userChoice.then === 'function') {
           prompt.userChoice.then(function (choice) {
-            if (choice && choice.outcome === 'accepted') hideInstallUI();
+            if (choice && choice.outcome === 'accepted') {
+              hideInstallUI();
+              gaEvent('pwa_install_prompt_accept', { site: SITE });
+            }
           }).catch(function () {});
         }
       } catch (e) {
@@ -338,7 +357,7 @@
 
   function init() {
     var btn = buildButton();
-    if (isStandalone()) { hideInstallUI(); return; }
+    if (isStandalone()) { hideInstallUI(); trackStandaloneOpenOnce(); return; }
     if (btn) btn.hidden = false;
 
     if (window.__pwaInstallPrompt) deferredPrompt = window.__pwaInstallPrompt;
@@ -355,6 +374,7 @@
       window.__pwaInstallPrompt = null;
       try { localStorage.setItem(BANNER_KEY, BANNER_VERSION); } catch (e) {}
       hideInstallUI();
+      gaEvent('pwa_install', { site: SITE, lang: (document.documentElement && document.documentElement.lang) || 'ja' });
     });
 
     if (deferredPrompt) showBanner();
